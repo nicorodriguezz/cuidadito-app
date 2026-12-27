@@ -95,7 +95,7 @@ $('cu_b').addEventListener('click',async e=>{
   else if(b=q('#cu_bs')){if($('cu_bo').value.trim().toUpperCase()!=='BORRAR'){mal('Escribí BORRAR para confirmar.');return $('cu_bo').focus()}try{await ocupado(b,'Borrando',()=>N.borrarCuenta());activos=false;$('cu_dlg').close();toast('Cuenta borrada')}catch(x){mal(x)}}
 });
 $('cu_x').onclick=()=>$('cu_dlg').close();
-window.abrirCuenta=m=>ver(est.vencida?'volver':est.mail?'cuenta':m||'crear');$('cu_btn').onclick=()=>abrirCuenta();
+window.abrirCuenta=m=>ver(est.vencida?'volver':est.mail?m==='avisos'&&!est.avisos?m:'cuenta':m||'crear');$('cu_btn').onclick=()=>abrirCuenta();
 $('cu_ac').onchange=async()=>{if($('cu_ac').checked){$('cu_ac').checked=false;ver('avisos')}else{activos=false;pintar();await N.avisos.apagar();toast('No te aviso más en este celular')}};
 $('cu_ah').onchange=async()=>{const h=+$('cu_ah').value;await piezas.ajuste({avisos:h});N.sincronizar();toast(`Te aviso a las ${h}:00`)};
 // El link del mail para poner una clave nueva
