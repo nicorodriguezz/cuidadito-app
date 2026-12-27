@@ -20,7 +20,7 @@ function guia(){
     andro?paso('ellipsis-vertical','Tocá los tres puntitos','Están arriba a la derecha, en Chrome.')+paso('square-plus','Elegí Agregar a la pantalla principal','En algunos celulares dice Instalar app.')+paso('smartphone','Tocá Instalar','Queda la monedita en tu inicio. Desde ahora, abrila siempre desde ahí.'):
     paso('smartphone','Abrilo en tu celular','Mandate este link y seguí los pasos desde ahí.')+'<button class="go" id="in_c" style="margin-top:10px">Copiar el link</button>';
   if($('in_i'))$('in_i').onclick=async()=>{const b=bip;bip=null;b.prompt();const r=await b.userChoice.catch(()=>null);if(r?.outcome!=='accepted')guia()};
-  if($('in_c'))$('in_c').onclick=async()=>{try{await navigator.clipboard.writeText(link()+'?instalar');toast('Link copiado')}catch{$('in_c').outerHTML=`<p class="hint" style="font-size:16px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${esc(link())}?instalar</p>`}};
+  if($('in_c'))$('in_c').onclick=async()=>{try{await navigator.clipboard.writeText(link()+'?instalar');toast('Link copiado')}catch{if($('in_c'))$('in_c').outerHTML=`<p class="hint" style="font-size:16px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${esc(link())}?instalar</p>`}};
   if(!$('in_dlg').open){$('in_dlg').showModal();$('in_dlg').scrollTop=0}
 }
 $('in_x').onclick=()=>$('in_dlg').close();
@@ -49,7 +49,7 @@ const campoMail=(ro)=>`<label class="f">Mail<input id="cu_m" type="email" name="
 function ver(m,o={}){
   modo=m;const T={crear:'Tu cuenta',entrar:'Tu cuenta',volver:'Volvé a entrar',olvido:'Me olvidé la clave',nueva:'Clave nueva',prueba:'Listo, te aviso',cambiar:'Cambiar la clave',juntar:'Ya tenías cosas guardadas',avisos:'¿Te aviso lo que vence?',cuenta:'Tu cuenta',salir:'Cerrar sesión',borrar:'Borrar la cuenta'};$('cu_dlgt').textContent=T[m];
   const err='<p class="nerr" id="cu_e" role="alert" hidden></p>',seg=`<div class="seg"><label><input type="radio" name="nmo" value="crear" ${m==='crear'?'checked':''}>Crear cuenta</label><label><input type="radio" name="nmo" value="entrar" ${m==='entrar'?'checked':''}>Ya tengo cuenta</label></div>`;
-  if(m==='crear')H(`<form id="cu_f" novalidate>${seg}${campoMail()}${campoClave(1,'Inventá una clave, mínimo 8 caracteres')}${err}<button class="go">Crear mi cuenta</button></form><p class="hint" style="margin:14px 0 0">Lo que cargues queda en tu cuenta y lo ves en cualquier celular donde entres. Cada persona entra solo a lo suyo. Quien administra Pesito tiene acceso a la base de datos, pero no puede ver tu clave.</p>`);
+  if(m==='crear')H(`<form id="cu_f" novalidate>${seg}${campoMail()}${campoClave(1,'Inventá una clave, mínimo 8 caracteres')}${err}<button class="go">Crear mi cuenta</button></form><p class="hint" style="margin:14px 0 0">Lo que cargues queda en tu cuenta y lo ves en cualquier celular donde entres. Cada persona entra solo a lo suyo.</p>`);
   if(m==='entrar')H(`<form id="cu_f" novalidate>${seg}${campoMail()}${campoClave(0,'Clave')}${err}<button class="go">Entrar</button></form><button class="lnk" data-m="olvido">Me olvidé la clave</button>`);
   if(m==='volver'){mail=est.mail;H(`<p class="hint" style="margin-top:12px">Pasó mucho tiempo o cambiaste la clave. Lo que cargaste sigue en el teléfono y se sube cuando entres.</p><form id="cu_f" novalidate>${campoMail(1)}${campoClave(0,'Clave')}${err}<button class="go">Entrar</button></form><button class="lnk" data-m="olvido">Me olvidé la clave</button>`)}
   if(m==='olvido')H(`<p class="hint" style="margin-top:12px">Te mando un mail con un link para poner una clave nueva.</p><form id="cu_f" novalidate>${campoMail()}${err}<button class="go">Mandame el mail</button></form>`);
@@ -107,8 +107,12 @@ window.masAlertas=n=>{const r=[],e=N?.estado(),T=new Date(),m=T.getFullYear()+'-
   else if(N&&!e.mail&&n>=5)r.push({k:'nube|'+m+(T.getDate()>15?'b':'a'),i:'cloud',t:'Guardá todo en la nube',s:'Tus datos están solo en este teléfono. Con tu mail quedan a salvo',f:()=>abrirCuenta()});
   if(!suelta&&(ios||andro)&&n>=3)r.push({k:'inicio|1',i:'smartphone',t:'Poné Pesito en tu inicio',s:'Queda con su ícono, como cualquier app',f:guia});
   return r};
+// Arriba de todo en el Inicio, si hay cosas cargadas y todavía no hay cuenta. Con ✕ se va por una semana
+const sinCuenta=n=>N&&!N.estado().mail&&n>=3;
+window.arriba=n=>{const d=Math.floor(Date.now()/864e5);let v=[];try{v=JSON.parse(localStorage.getItem('pesito-vistos')||'[]')}catch{}
+  return sinCuenta(n)&&!v.some(k=>k.startsWith('nube-ini|')&&d-k.slice(9)<7)?[{k:'nube-ini|'+d,t:'Guardá tus datos en la nube',s:'Hoy están solo en este teléfono. Si lo perdés o borrás la app, se pierden.',b:'Crear mi cuenta',f:()=>abrirCuenta('crear')}]:[]};
 // Debajo de los primeros pasos
-window.antes=()=>{const a=!suelta&&(ios||andro),b=N&&!N.estado().mail;return a||b?`<div class="ini2">${a?'<button data-cu="inicio">Poner en mi inicio</button>':b?'<button data-cu="crear">Crear mi cuenta</button>':''}${b?'<button data-cu="entrar">Ya tengo cuenta</button>':''}</div>`:''};
+window.antes=n=>{const a=!suelta&&(ios||andro),b=N&&!N.estado().mail&&!(sinCuenta(n)&&!$('aviso').hidden&&$('aviso').classList.contains('con'));return a||b?`<div class="ini2">${a?'<button data-cu="inicio">Poner en mi inicio</button>':b?'<button data-cu="crear">Crear mi cuenta</button>':''}${b?'<button data-cu="entrar">Ya tengo cuenta</button>':''}</div>`:''};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-cu]');if(b)b.dataset.cu==='inicio'?guia():abrirCuenta(b.dataset.cu)});
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.ir&&!document.querySelector('dialog[open]'))irA(e.data.ir)});
 try{const d=sessionStorage.getItem('pesito-dice');if(d){sessionStorage.removeItem('pesito-dice');setTimeout(()=>toast(d),400)}}catch{}
