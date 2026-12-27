@@ -197,6 +197,10 @@ dialog #toast{bottom:max(20px,calc(var(--kb,0px) + 12px))}#toast button{font-wei
 .fes{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:60}.fes i{position:absolute;top:-60px;animation:fes 1.9s cubic-bezier(.3,.2,.6,1) both}@keyframes fes{to{transform:translateY(112vh) rotate(var(--g))}}
 #burb{position:fixed;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:31;width:max-content;max-width:min(320px,calc(100% - 40px));background:#ffc93c;color:#3a2106;border-radius:20px;padding:13px 18px;font-size:16.5px;line-height:1.35;text-align:center;box-shadow:0 10px 30px #0005;animation:burb .4s cubic-bezier(.3,1.5,.5,1) both}#burb b{display:block;font-weight:700}#burb:after{content:"";position:absolute;left:50%;bottom:-8px;width:18px;height:18px;margin-left:-9px;background:inherit;transform:rotate(45deg);border-radius:3px}@keyframes burb{from{opacity:0;transform:translate(-50%,14px) scale(.9)}}
 #rtip{background:#ffc93c;color:#3a2106;border-radius:16px;padding:11px 16px;font-size:16px;font-weight:600;line-height:1.3;text-align:center;margin:10px 0 2px;animation:hlr .3s ease-out both}.guia #rcats .ic{animation:lat 1.3s ease-in-out infinite}@keyframes lat{50%{transform:scale(1.09)}}
+#hxdlg h3,.co3>h3{font-size:16px;font-weight:600;margin:20px 0 9px}#hxdlg .chips{justify-content:flex-start}#hxdlg .chips label{position:relative;display:inline-flex;align-items:center;height:44px;border-radius:22px;background:var(--pill);padding:0 16px;font-weight:500;font-size:15px;cursor:pointer}#hxdlg .chips [aria-pressed=true],#hxdlg .chips label.si{background:var(--ink);color:var(--bg)}#hxdlg select,#hxdlg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}#hxdlg label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.zt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zt button{border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;font-weight:600;font-size:16px;align-content:start;display:grid}.zt small{font-size:14px;font-weight:400;color:var(--mut);margin-top:2px;line-height:1.3}.zt [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.zr{font-size:16px;line-height:1.45;margin:18px 0 14px;color:var(--mut)}.zr b{color:var(--ink);font-weight:650}.zr label{position:relative;white-space:nowrap;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+.zl{display:flex;align-items:center;gap:8px;min-height:52px;border-top:1px solid var(--line);font-size:15px}.zl span{flex:1}.zl small{display:block;font-size:14px;color:var(--mut)}.zl b{font-weight:600;font-variant-numeric:tabular-nums}.zl .nav{margin-right:-12px;color:var(--mut)}.co3>h3{margin:16px 0 0}.co3 .seg{margin:8px 0 0}.co3 .hint{margin:10px 0 0}
 #rcr{background:var(--pill);border-radius:16px;padding:10px 14px;margin-top:10px}#rcr .f{margin:6px 0 0}#rcr .chips button{background:var(--page);height:40px;padding:0 14px}#rcr .chips [aria-pressed=true]{background:var(--ink);color:var(--page)}#rcr .hint{margin:8px 0 0}
 #sort{min-width:0;margin-right:2px;font-size:14px;padding:0 2px 0 12px;height:40px;border-right-width:8px}#ndlgt{white-space:nowrap}#nm{margin:2px 0 -6px!important}
 .bus{position:sticky;top:-20px;z-index:4;background:var(--page);margin:0 -20px;padding:8px 20px}.bus input{width:100%;height:46px;border:1px solid var(--line);border-radius:23px;background:var(--bg);color:var(--ink);padding:0 18px;font-size:16px}
@@ -226,7 +230,7 @@ button,label,summary,a,input,select{-webkit-tap-highlight-color:transparent}@med
 <h2 id="ti-mas">¿Qué querés registrar?</h2>
 <button class="reg" id="ing" disabled><i data-i="arrow-up"></i><span>Ingreso</span></button>
 <button class="reg" id="rap" disabled><i data-i="arrow-down"></i><span>Gasto</span></button>
-<div class="reg2"><button id="add" disabled><i data-i="calendar-clock"></i>Vencimiento</button><button id="imp" disabled><i data-i="file-up"></i>Importar resumen</button></div>
+<div class="reg2"><button id="add" disabled><i data-i="calendar-clock"></i>Vencimiento</button><button id="imp" disabled><i data-i="file-up"></i>Importar resumen</button><button id="hxb" style="grid-column:1/-1;min-height:58px;grid-auto-flow:column;justify-content:center;align-items:center;gap:9px" hidden><i data-i="clock"></i>Horas extra</button></div>
 <div class="siem" id="siem" hidden></div>
 <button id="cancelar">Cancelar</button></section>
 <section class="tab" id="t-ale" aria-labelledby="ti-ale" hidden><h2 class="ti" id="ti-ale">Alertas</h2><div id="al"></div><button id="mail" hidden></button></section>
@@ -255,12 +259,13 @@ button,label,summary,a,input,select{-webkit-tap-highlight-color:transparent}@med
 <div class="seg k3" id="kw"><label><input type="radio" name="kind" value="v" id="kv" checked>Vencimiento</label><label><input type="radio" name="kind" value="g" id="kg">Gasto</label><label><input type="radio" name="kind" value="i" id="ki">Ingreso</label></div>
 <label class="f">Nombre<input id="fn" maxlength="60" autocomplete="off" placeholder="Alquiler, luz, Netflix…"></label>
 <div id="ew" hidden><label class="f">Empresa<select id="fe"></select></label><label class="f" id="eow" hidden>Nombre de la empresa<input id="feo" maxlength="40" autocomplete="off"></label></div>
-<div class="two"><label class="f"><span id="al">Monto</span><input id="fa" inputmode="decimal" autocomplete="off" placeholder="0"></label><label class="f">Moneda<select id="fc"><option value="ARS">$ pesos</option><option value="USD">US$ dólares</option></select></label></div>
+<div class="two"><label class="f"><span id="fal">Monto</span><input id="fa" inputmode="decimal" autocomplete="off" placeholder="0"></label><label class="f">Moneda<select id="fc"><option value="ARS">$ pesos</option><option value="USD">US$ dólares</option></select></label></div>
 <div id="dw" hidden><button type="button" id="dbtn">Dividir</button><span id="dop" hidden><label>Entre <input id="fp" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="Entre cuántos se divide"></label><span id="dres" role="status"></span><button type="button" id="dno">No dividir</button></span></div>
 <div class="seg" id="scope" hidden><label><input type="radio" name="sc" value="all" id="sa" checked><span id="sal"></span></label><label><input type="radio" name="sc" value="one" id="so"><span id="sol"></span></label></div>
 <div class="two half"><label class="f"><span id="dl">Vence el</span><input type="date" id="fd"></label><label class="f" id="rw">Se repite<select id="fr"><option value="0">No se repite</option><option value="1">Todos los meses</option><option value="2">Cada 2 meses</option><option value="3">Cada 3 meses</option><option value="6">Cada 6 meses</option><option value="12">Todos los años</option><option value="c">En cuotas</option></select></label></div>
 <label class="f" id="vw">Se puede pagar desde<select id="fv"><option value="">Solo ese día</option></select></label>
-<label class="sw" id="yw" hidden><span>El monto cambia<small>Por horas extra o comisiones. Al cobrar te pregunta cuánto fue</small></span><input type="checkbox" id="fy"></label>
+<div class="co3" id="yw" hidden><h3 id="ywl">¿Siempre cobrás lo mismo?</h3><div class="seg k3" role="radiogroup" aria-labelledby="ywl"><label><input type="radio" name="co" value="" checked>Sí</label><label><input type="radio" name="co" value="x">Horas extra</label><label><input type="radio" name="co" value="v">Varía</label></div>
+<div class="two half" id="hxw" hidden><label class="f">Horas extra por mes<input id="fhx" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="Más o menos"></label><label class="f">Te pagan cada una<input id="fhv" inputmode="decimal" autocomplete="off" maxlength="14"></label></div><p class="hint" id="hxr" role="status" hidden></p></div>
 <label class="f" id="qw" hidden>Cantidad de cuotas<input id="fq" inputmode="numeric" autocomplete="off" placeholder="12"></label>
 <p class="hint" id="hint" hidden>Los meses anteriores al actual se cargan como pagados.</p>
 <div class="f" style="margin-bottom:0" id="clab">Categoría</div><div class="cats" id="cats" role="radiogroup" aria-label="Categoría"></div>
@@ -316,8 +321,10 @@ button,label,summary,a,input,select{-webkit-tap-highlight-color:transparent}@med
 <h3>¿Qué usás?</h3><p class="hint">Tocá tus bancos, billeteras y tarjetas.</p><div class="med" id="bmed"></div><p class="hint" id="bpie"></p></dialog>
 
 <dialog id="vdlg" aria-labelledby="vdlgt"><form id="vform" novalidate><div class="dh"><h2 id="vdlgt">¿Cuánto cobraste?</h2><button type="button" class="nav" data-x aria-label="Cerrar">✕</button></div>
-<label class="f">Monto<input id="va" inputmode="decimal" autocomplete="off"></label><label class="f">Horas extra de ese mes (opcional)<input id="vh" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="0"></label>
+<label class="f">Monto<input id="va" inputmode="decimal" autocomplete="off"></label><label class="f">Horas extra de ese mes (opcional)<input id="vh" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="0"></label><p class="hint" id="vi" role="status" hidden></p>
 <p id="verr" role="alert" style="color:var(--red);font-size:15px;margin:0 0 8px" hidden>Poné cuánto cobraste.</p><button class="go">Marcar como cobrado</button></form></dialog>
+
+<dialog id="hxdlg" aria-labelledby="hxdlgt"><div class="dh"><h2 id="hxdlgt">Horas extra</h2><button type="button" class="nav" data-x aria-label="Cerrar">✕</button></div><div id="hxbd"></div></dialog>
 
 <dialog id="gdlg" aria-labelledby="gdlgt"><div class="dh"><h2 id="gdlgt">Meta de ahorro</h2><button type="button" class="nav" data-x aria-label="Cerrar">✕</button></div><div id="gres"></div><form id="gform" novalidate>
 <label class="f">¿Para qué?<input id="gn" maxlength="40" autocomplete="off" placeholder="Vacaciones, un fondo de emergencia…"></label>
@@ -390,7 +397,7 @@ else idb('readonly',s=>s.get('ultima')).then(d=>{if(!d||typeof d!=='object')retu
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator){
   // Busca versiones nuevas al abrir y al volver a la app. Si ya la estás usando, espera a la próxima vez que vuelvas para no cortarte
-  const sw=navigator.serviceWorker,V='1e5d8a8d';let habia=!!sw.controller,nueva=false,toco=false;
+  const sw=navigator.serviceWorker,V='bc0f48fc';let habia=!!sw.controller,nueva=false,toco=false;
   const recargar=()=>{if(nueva&&!document.querySelector('dialog[open]')){nueva=false;location.reload()}};
   addEventListener('pointerdown',()=>toco=true,{once:true,capture:true});
   sw.addEventListener('controllerchange',()=>{const h=habia;habia=true;if(h)sw.controller?.postMessage('version')});
@@ -634,12 +641,30 @@ function icon(it){
 }
 // Un ingreso que cambia se estima con el promedio de los últimos tres cobros
 const cobrados=it=>Object.keys(it.paid||{}).filter(k=>it.paid[k]).sort();
+const fijado=(it,key)=>{let a=it.amount,k0='';for(const k in it.hist||{})if(it.hist[k]!=null&&k<=key&&k>k0){k0=k;a=it.hist[k]}return a};
+// Si se cambió el monto a mano, los cobros anteriores a ese cambio ya no cuentan
+const ultimos=(it,key,f)=>{let k0='';for(const k in it.hist||{})if(it.hist[k]!=null&&k<=key&&k>k0)k0=k;const l=cobrados(it).filter(k=>k>=k0).slice(-3);return l.length?l.reduce((s,k)=>s+f(it,k),0)/l.length:null};
 function amountOf(it,key){
   if(it.amts?.[key]!=null)return it.amts[key];
-  if(it.varia&&!it.paid?.[key]){const l=cobrados(it),u=l[l.length-1];if(u&&!Object.keys(it.hist||{}).some(k=>it.hist[k]!=null&&k<=key&&k>u))return Math.round(l.slice(-3).reduce((s,k)=>s+amountOf(it,k),0)/Math.min(3,l.length)*100)/100}
-  let a=it.amount,k0='';for(const k in it.hist||{})if(it.hist[k]!=null&&k<=key&&k>k0){k0=k;a=it.hist[k]}
-  return a;
+  if(!it.paid?.[key]){
+    if(it.he){const b=baseDe(it,key);return r2(b+porHoras(it,b,horasDe(it,key)))}
+    const p=it.varia?ultimos(it,key,amountOf):null;if(p!==null)return r2(p)}
+  return fijado(it,key);
 }
+// ---- Horas extra. En el sueldo, he = {h: las de siempre por mes, v: cuánto pagan cada una, si lo sabe} y ho = {día: {c: comunes, d: dobles, k: mes en que se cobran}}
+// Cada una vale el sueldo dividido 200 horas, más 50% en un día común o más 100% en domingo o feriado
+const DOBLES='01-01 03-24 04-02 05-01 05-25 06-20 07-09 12-08 12-25'.split(' '),esDoble=f=>dds(f)===0||DOBLES.includes(f.slice(5));
+const deSiempre=it=>{if(it.he?.h!=null)return Math.min(300,Math.max(0,+it.he.h||0));const l=cobrados(it).filter(k=>it.hx?.[k]!=null).slice(-3);return l.length?Math.round(l.reduce((s,k)=>s+(+it.hx[k]||0),0)/l.length*2)/2:0};
+const anotadas=(it,k)=>{const r={c:0,d:0};for(const f in it.ho||{}){const h=it.ho[f];if(h&&h.k===k){r.c+=+h.c||0;r.d+=+h.d||0}}r.t=r2(r.c+r.d);return r};
+const unaHora=(it,b)=>it.he?.v>0?it.he.v:b*.0075,porHoras=(it,b,r)=>unaHora(it,b)*(r.c+r.d*4/3);
+// En qué sueldo entran: si cobra en la primera quincena, se paga el mes trabajado. Si cobra después, lo de los últimos diez días pasa al siguiente
+function entranEn(it,f){const d=+it.date.slice(8),m=idx(f);return ymk(d<=15||+f.slice(8)>Math.min(d,dim(m))-10?m+1:m)}
+function cobroDe(it,f){let m=Math.max(idx(entranEn(it,f)+'-01'),idx(it.date));while(it.paid?.[ymk(m)])m++;return ymk(m)}
+// Las horas de un sueldo son las anotadas. Si no anotó o el mes no terminó, como mínimo las de siempre
+function horasDe(it,k){const r=anotadas(it,k),h=deSiempre(it);return r.t>=h||r.t&&entranEn(it,today())>k?r:{c:r2(r.c+h-r.t),d:r.d,t:h}}
+// Lo que cobró ese mes sin las horas extra: de ahí salen los próximos, así un aumento se nota solo
+function sinHoras(it,k){const a=amountOf(it,k),h=+it.hx?.[k]||0;if(!(h>0))return a;const r=anotadas(it,k),w=h*(r.t?(r.c+r.d*4/3)/r.t:1),b=it.he?.v>0?a-w*it.he.v:a/(1+w*.0075);return b>0?b:a}
+const baseDe=(it,k)=>ultimos(it,k,sinHoras)??fijado(it,k),hsx=n=>`${num(n)} ${n===1?'hora':'horas'} extra`;
 // La ocurrencia de un ítem en el mes m (o null si ese mes no cae)
 function occ(it,m){
   const d=m-idx(it.date);
@@ -697,7 +722,7 @@ function sheet(m){
 function when(o){
   const n=days(today(),o.date),d=new Date(+o.date.slice(0,4),o.date.slice(5,7)-1,+o.date.slice(8)),f=`${d.getDate()} ${MES[d.getMonth()].slice(0,3)}`;
   if(o.it.est&&!o.paid)return['Fecha a confirmar, tocá para ponerla',0];
-  if(o.it.kind==='i')return[`${o.paid?'Cobrado':n<0?'¿Ya lo cobraste? Era el':n===0?'Cobrás hoy,':'Cobrás el'} ${f}${o.it.varia&&!o.paid?', estimado':''}`,0];
+  if(o.it.kind==='i'){const h=!o.it.he?0:o.paid?+o.it.hx?.[o.key]||0:horasDe(o.it,o.key).t;return[`${o.paid?'Cobrado':n<0?'¿Ya lo cobraste? Era el':n===0?'Cobrás hoy,':'Cobrás el'} ${f}${h?`, con ${hsx(h)}`:o.it.varia&&!o.paid?', estimado':''}`,0]}
   if(!o.paid&&n<0)return[`Venció ${n===-1?'ayer':'hace '+-n+' días'}, ${f}${o.it.mail?'. ¿Ya la pagaste?':''}`,1];
   if(o.it.desde&&!o.paid){
     const v=+o.date.slice(8),de=o.it.desde,ini=de<=v?o.date.slice(0,8)+p2(de):(m=>ymk(m)+'-'+p2(Math.min(de,dim(m))))(idx(o.date)-1);
@@ -1233,12 +1258,16 @@ function sync(){
   const r=$('fr').value,rep=!g&&r!=='0',cur=edit&&items.find(i=>i.id===edit.id);
   $('rw').hidden=g;$('vw').hidden=g||ig;$('yw').hidden=!ig||$('fr').value==='0';$('cats').hidden=$('clab').hidden=ig;$('fn').placeholder=ig?'Sueldo, changa, aguinaldo…':'Alquiler, luz, Netflix…';partes();empresas();
 $('qw').hidden=g||r!=='c';
-  $('al').textContent=rep&&r==='c'?'Monto de cada cuota':'Monto';
+  const ex=ig&&r==='1'&&val('co')==='x';$('hxw').hidden=!ex;$('fal').textContent=rep&&r==='c'?'Monto de cada cuota':ex?'Sin las horas extra':'Monto';
+  if(ex){const a=parse($('fa').value),{h,v}=leerHe(),u=v||a*.0075,$$=x=>money(Math.round(x),$('fc').value);$('fhv').placeholder=a>0?'≈ '+$$(a*.0075):'';$('hxr').textContent=u>0?`Cada una ${v?'son':'son unos'} ${$$(u)}, y ${$$(u*4/3)} en domingo o feriado.${h&&a>0?` Con ${num(h)}, cobrarías ${$$(a+u*h)}.`:''}`:'Poné arriba tu sueldo sin las horas extra, y calculo cuánto vale cada una.'}
+  else $('hxr').textContent='Cuando cobres te pregunto cuánto fue, y con eso calculo el próximo.';$('hxr').hidden=!ex&&!(ig&&rep&&val('co'));
   $('dl').textContent=ig?(rep?'Primer cobro':'Cobrás el'):g?'Fecha':rep?(r==='c'?'Primera cuota':'Primer vencimiento'):'Vence el';
   $('hint').hidden=!!cur||!rep||!($('fd').value&&idx($('fd').value)<idx(today()));
-  const sc=cur?.rep&&rep&&Math.abs(parse($('fa').value)/parte()-amountOf(cur,edit.key))>.004;
+  const sc=cur?.rep&&rep&&!ex&&Math.abs(parse($('fa').value)/parte()-enForm(cur,edit.key))>.004;
   $('scope').hidden=!sc;
 }
+// Un sueldo con horas extra se edita sin ellas: es lo que la persona sabe de memoria
+const enForm=(it,k)=>it.he&&it.amts?.[k]==null&&!it.paid?.[k]?r2(baseDe(it,k)):amountOf(it,k),leerHe=()=>{const h=parse($('fhx').value),v=parse($('fhv').value);return{h:h>0&&h<=300?h:null,v:v>0?v:null}};let puesto='';
 // Dividir un gasto: se guarda solo tu parte. Aparece únicamente si se activa en Opciones
 let div=1;
 const parte=()=>aj.dividir&&div>1&&val('kind')!=='i'?div:1;
@@ -1254,13 +1283,14 @@ function open_(o={}){
   const it=edit&&items.find(i=>i.id===edit.id)||{kind:o.kind||'v',name:o.name||'',cur:'ARS',cat:o.cat||'otr',date:o.date||sel||(M===idx(today())?today():ymk(M)+'-01'),rep:o.rep||0};
   et=null;$(it.kind==='g'?'kg':it.kind==='i'?'ki':'kv').checked=true;$('fn').value=it.name;$('fc').value=it.cur;$('fd').value=it.date;
   $('fr').value=it.n?'c':String(it.rep||0);$('fq').value=it.n||'';$('c-'+(CATS[it.cat]?it.cat:'otr')).checked=true;
-  div=it.div>1?it.div:1;$('fp').value=div;$('fv').value=it.desde||'';$('fy').checked=!!it.varia;
-  $('fa').value=edit?(Math.round(amountOf(it,edit.key)*parte()*100)/100).toLocaleString('es-AR',{maximumFractionDigits:2}):'';
+  div=it.div>1?it.div:1;$('fp').value=div;$('fv').value=it.desde||'';F.elements.co.value=it.he?'x':it.varia?'v':'';$('fhx').value=it.he?.h?num(it.he.h):'';$('fhv').value=it.he?.v>0?num(it.he.v,2):'';
+  $('fa').value=puesto=edit?(Math.round(enForm(it,edit.key)*parte()*100)/100).toLocaleString('es-AR',{maximumFractionDigits:2}):'';
   $('kw').hidden=!edit;$('dt').textContent=(edit?'Editar ':'Nuevo ')+({g:'gasto',i:'ingreso'}[it.kind]||'vencimiento');$('del').hidden=!edit;$('stop').hidden=!(edit&&it.rep);
   if(edit){const mn=MES[edit.m%12];$('del').textContent=it.rep?'Eliminar con todo su historial':'Eliminar';$('stop').textContent=`Dejar de repetir desde ${mn}`;$('sal').textContent=`Desde ${mn} en adelante`;$('sol').textContent=`Solo ${mn}`}
   $('err').hidden=true;sync();$('dlg').showModal();if(!edit)(o.name?$('fa'):$('fn')).focus();
 }
-F.oninput=e=>{if(e.target.name==='cat')F.dataset.c=1;sync()};
+F.oninput=e=>{if(e.target.name==='cat')F.dataset.c=1;
+  if(e.target.name==='co'&&edit&&$('fa').value===puesto){const it=items.find(i=>i.id===edit.id);if(it)$('fa').value=puesto=num(enForm(val('co')==='x'?{...it,he:leerHe()}:it,edit.key),2)}sync()};
 $('fn').onchange=()=>{if(!edit&&val('cat')==='otr'){const n=$('fn').value,q=QUICK.find(q=>plain(n).includes(plain(q[0])));$('c-'+(q?q[1]:guess(n))).checked=true}};
 $('close').onclick=()=>$('dlg').close();
 F.onsubmit=e=>{
@@ -1268,14 +1298,15 @@ F.onsubmit=e=>{
   const name=$('fn').value.trim(),a=parse($('fa').value)/parte(),date=$('fd').value,g=val('kind')==='g',r=$('fr').value,n=!g&&r==='c'?parseInt($('fq').value):null,rep=g?0:r==='c'?1:+r;
   const bad=!name?['fn','Falta el nombre.']:!(a>0)?['fa','Poné un monto mayor a cero.']:!/^\d{4}-/.test(date)?['fd','Falta la fecha.']:n!==null&&!(n>0&&n<=600)?['fq','Poné cuántas cuotas son.']:null;
   if(bad){$('err').textContent=bad[1];$('err').hidden=false;$(bad[0]).focus();return}
-  const d={ed:Date.now(),est:false,varia:val('kind')==='i'&&rep>0&&$('fy').checked,desde:val('kind')==='v'&&+$('fv').value||null,div:div>1?div:null,name,kind:val('kind'),emp:et&&($('fe').value==='+'?$('feo').value.trim():$('fe').value)||null,cur:$('fc').value,date,rep,n,cat:val('kind')==='i'?'ing':val('cat')||'otr'},now=idx(today());
+  const d={ed:Date.now(),est:false,varia:val('kind')==='i'&&rep>0&&!!val('co'),he:val('kind')==='i'&&r==='1'&&val('co')==='x'?leerHe():null,desde:val('kind')==='v'&&+$('fv').value||null,div:div>1?div:null,name,kind:val('kind'),emp:et&&($('fe').value==='+'?$('feo').value.trim():$('fe').value)||null,cur:$('fc').value,date,rep,n,cat:val('kind')==='i'?'ing':val('cat')||'otr'},now=idx(today());
   const old=edit&&items.find(i=>i.id===edit.id);
   if(edit&&!old){$('dlg').close();toast('Ese ítem ya no existe.');return}
   if(old){
     if(old.dias&&date!==old.date)d.dias=null;
     if((old.imp||old.mail||old.res)&&plain(name)!==plain(old.name))d.orig=plain(name)===plain(old.orig||old.name)?null:old.orig||old.name;
-    const k=edit.key,was=amountOf(old,k);
+    const k=edit.key,was=enForm({...old,he:d.he,varia:d.varia},k);
     if(old.rep&&rep){
+      if(d.he&&!old.he)for(const x in old.amts||{})if(x>=k&&!old.paid?.[x])(d.amts??={})[x]=null;
       if(Math.abs(a-was)>.004){if(val('sc')==='one')d.amts={[k]:a};else{d.hist={[k]:a};d.amts={[k]:null};for(const x in old.hist||{})if(x>k)d.hist[x]=null;for(const x in old.amts||{})if(x>k)d.amts[x]=null}}
     }else{
       d.amount=a;d.amts={};d.hist={};for(const x in old.amts||{})d.amts[x]=null;for(const x in old.hist||{})d.hist[x]=null;
@@ -1364,7 +1395,7 @@ function heroe(){
 }
 $('hero').onclick=e=>{const h=e.target.closest('[data-h]')?.dataset.h;if(h==='plata')$('tengo').click();else if(h==='plan')verPlan()};
 function dibPan(){
-  heroe();const now=idx(today()),T=today();let h='';
+  heroe();const now=idx(today()),T=today();let h=tarjetaHoras();
   const p=proyeccion();
   if(p)h+=card('Lo que viene',`<p class="fr" style="color:${p.cae?'var(--red)':'var(--ink)'}">${p.cae?p.cae.d===T?'Hoy ya no te alcanza':`Te quedás corto el ${corta(p.cae.d)}`:`Llegás bien al ${corta(p.ul.d)}`}</p><p class="hint" style="margin-bottom:4px">${p.cae?`En el peor día, el ${corta(p.min.d)}, te faltan ${money(Math.round(-p.min.s),'ARS')}`:`El día más justo es el ${corta(p.min.d)}, con ${money(Math.round(p.min.s),'ARS')}`}${p.g&&conDia?', gastando como siempre':''}.</p>${linea(p)}<button class="lnk" id="okv" style="margin:2px 0 -4px;width:100%;justify-content:center">Ver día por día${svg('chevron-right',18)}</button>`);
   h+=contra();const c=calcMeta();
@@ -1373,7 +1404,7 @@ function dibPan(){
   if(!p&&!k.length&&!items.length)h+=card('',`<div class="vac"><strong>Acá vas a ver cómo venís</strong>Cuanto más anotes, más te puedo decir.</div>`);
   $('pan').innerHTML=h;
 }
-$('pan').onclick=e=>{if(e.target.closest('#okv'))viene();else if(e.target.closest('[data-h2]'))$('ome').click();else{const k=e.target.closest('[data-ca]');if(k)detCat(k.dataset.ca,idx(today()))}};
+$('pan').onclick=e=>{if(e.target.closest('#okv'))viene();else if(e.target.closest('[data-h2=horas]'))abrirHoras();else if(e.target.closest('[data-h2]'))$('ome').click();else{const k=e.target.closest('[data-ca]');if(k)detCat(k.dataset.ca,idx(today()))}};
 // Este mes contra el anterior, a la misma altura
 function contra(){
   const T=today(),d=T.slice(8),now=idx(T),hasta=m=>month(m).filter(o=>o.it.kind==='g'&&o.date.slice(8)<=d&&!/^transferencia/i.test(o.it.name)),A=hasta(now),B=hasta(now-1);if(B.length<5||!A.length)return'';
@@ -1466,6 +1497,7 @@ const promoHoy=()=>usa().length?promos(today()):[];
 // Los dos que también salen en el Inicio: el cierre del mes y lo que aumentó
 const avCasa=()=>memo('avcasa',()=>{const T=today(),am=idx(T)-1,r=[];
   if(+T.slice(8)<=7&&month(am).length)r.push({k:'cierre|'+ymk(am),i:'calendar-check',t:`Ya está tu cierre de ${MES[am%12]}`,s:'Miralo en 20 segundos',f:cierre});
+  const vs=items.find(i=>i.kind==='i'&&i.varia&&!i.he&&i.rep===1&&!i.end);if(vs)r.push({k:'horas-extra',i:'clock',t:'¿Hacés horas extra?',s:'Anotalas y mirá cuánto suman a tu próximo sueldo',b:'Sí, hago',f:()=>{const o=ingresos(idx(T)).concat(ingresos(idx(T)+1)).filter(o=>o.it.id===vs.id).pop();if(!o)return;visto('horas-extra');open_({id:vs.id,key:o.key,m:idx(o.date)});F.elements.co.value='x';F.oninput({target:F.querySelector('[name=co]')});$('hxw').scrollIntoView({block:'center'})}});
   for(const x of aumentos())r.push({k:clave(x),i:'trending-up',t:`${x.it.name} aumentó ${x.pct}%`,s:`De ${money(x.antes,x.it.cur)} a ${money(x.a,x.it.cur)}`,f:()=>detCat(CATS[x.it.cat]?x.it.cat:'otr',idx(today()))});
   return r});
 function avisos(){
@@ -1538,7 +1570,7 @@ function siempre(){
   return memo('siempre',()=>{const T=today(),g=Object.create(null),cs=new Set(Object.keys(CATS).map(k=>plain(CATS[k][0].replace('Suscrip.','Suscripción'))));for(const i of items)if(i.kind==='g'&&!i.imp&&!i.mail&&i.cur!=='USD'&&i.date<=T&&days(i.date,T)<60&&!cs.has(plain(i.name)))(g[plain(i.name)]??=[]).push(i);
     return Object.values(g).filter(l=>l.length>1).map(l=>{l.sort((a,b)=>a.date===b.date?(b.at||0)-(a.at||0):a.date<b.date?1:-1);return{it:l[0],n:l.length,igual:l[0].amount===l[1].amount}}).sort((a,b)=>b.n-a.n).slice(0,4)});
 }
-function dibMas(){const s=siempre(),c=cobrosCerca().slice(0,3);$('siem').hidden=!s.length&&!c.length;$('siem').innerHTML=(c.length?`<p>¿Ya cobraste?</p><div class="chips">${c.map((o,i)=>`<button data-yc="${i}">${icon(o.it)}<span>${esc(o.it.name)} <b>${money(o.amount,'ARS')}</b></span></button>`).join('')}</div>`:'')+(s.length?`<p>Lo de siempre</p><div class="chips">${s.map((x,i)=>`<button data-si="${i}">${icon(x.it)}<span>${esc(x.it.name)}${x.igual?` <b>${money(x.it.amount,'ARS')}</b>`:''}</span></button>`).join('')}</div>`:'')}
+function dibMas(){const s=siempre(),c=cobrosCerca().slice(0,3);$('hxb').hidden=!conExtra();$('siem').hidden=!s.length&&!c.length;$('siem').innerHTML=(c.length?`<p>¿Ya cobraste?</p><div class="chips">${c.map((o,i)=>`<button data-yc="${i}">${icon(o.it)}<span>${esc(o.it.name)} <b>${money(o.amount,'ARS')}</b></span></button>`).join('')}</div>`:'')+(s.length?`<p>Lo de siempre</p><div class="chips">${s.map((x,i)=>`<button data-si="${i}">${icon(x.it)}<span>${esc(x.it.name)}${x.igual?` <b>${money(x.it.amount,'ARS')}</b>`:''}</span></button>`).join('')}</div>`:'')}
 $('siem').onclick=e=>{const y=e.target.closest('[data-yc]'),o=y&&cobrosCerca()[y.dataset.yc];if(o){cobre(o);if(!o.it.varia)casa();return}const b=e.target.closest('[data-si]'),x=b&&siempre()[b.dataset.si];if(!x)return;if(x.igual)anotar({name:x.it.name,cat:x.it.cat,a:x.it.amount,f:today()});else{$('rap').click();$('rv').value=x.it.name;leerDicho()}};
 $('ing').onclick=()=>open_({kind:'i',rep:items.some(i=>i.kind==='i'&&i.rep)?0:1});
 // Reintegros: codigo/promos.json se revisa todos los meses. Cada promo se deja de mostrar sola al vencer
@@ -1685,7 +1717,8 @@ function credito(){
   const v=$('rvt').value,n=parseInt($('rcu').value)||1,a=parse($('ra').value);$('rch').className='hint';$('rch').textContent=!v?'Poné cuándo vence el próximo resumen. La próxima vez ya lo sé.':`${n>1?`${n} cuotas${a>0?' de '+money(r2(a/n),'ARS'):''}, la primera`:'Se paga'} con el resumen que vence el ${corta(v)}. No te lo descuento hasta que lo pagues.`;
 }
 function leerDicho(){
-  const t=$('rv').value.trim(),ma=parse($('ra').value),mano=!rp.auto&&ma>0;
+  const t=$('rv').value.trim(),hx=t&&horasDichas(t);if(hx){if(rp.auto){$('ra').value='';rp.auto=false}if(!rp.fm&&rp.f!==hx.f){fecha(hx.f);rp.fa=1}dicho={hx};$('rerr').hidden=$('rno').hidden=true;$('rok').hidden=false;$('rok').innerHTML=`Anotar ${hsx(hx.n)}<small>${hx.f===today()?'Hoy':cap(DIA[dds(hx.f)])+' '+corta(hx.f)}</small>`;return}
+  const ma=parse($('ra').value),mano=!rp.auto&&ma>0;
   if(mano){const n=rp.frase===t?hablado(t).name:cap(t.slice(0,60)||' ').trim();dicho=t?{a:ma,cur:'ARS',name:n,cat:n?catDe(n):'otr'}:null}
   else{dicho=t?hablado(t):null;if(dicho?.a){rp.auto=true;rp.frase=t;$('ra').value=dicho.cur==='USD'?'':'$'+num(dicho.a,2);if(!rp.fm&&dicho.f!==today()){fecha(dicho.f);rp.fa=1}else if(!rp.fm&&rp.fa){fecha(today());rp.fa=0}}else if(rp.auto){$('ra').value='';rp.auto=false}}
   const d=dicho;$('rok').hidden=!d||!d.a;$('rno').hidden=!t||!!d.a;$('rcats').querySelectorAll('[data-rc]').forEach(b=>b.classList.toggle('sug',!!d&&d.cat!=='otr'&&b.dataset.rc===d.cat));if(rp.c)credito();
@@ -1693,7 +1726,7 @@ function leerDicho(){
 }
 $('rv').oninput=leerDicho;$('rv').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();leerDicho();if(!$('rok').hidden)$('rok').click()}};
 $('ra').oninput=()=>{$('rerr').hidden=true;rp.auto=false;if($('rv').value.trim()||rp.c)leerDicho();if(rp.c)credito()};
-$('rok').onclick=()=>{const d=dicho;if(d?.a)guardarRap(d.cat,d.a,d.name,d.cur)};
+$('rok').onclick=()=>{const d=dicho;if(d?.hx){$('rdlg').close();abrirHoras(d.hx);return}if(d?.a)guardarRap(d.cat,d.a,d.name,d.cur)};
 $('rfi').onclick=e=>{const f=e.target.closest('[data-rf]'),p=e.target.closest('[data-rp]');if(f){rp.fm=1;fecha(sumar(today(),-f.dataset.rf))}else if(p){rp.c=rp.c?0:1;credito()}if(f||p)leerDicho()};
 $('rfd').onclick=()=>{try{$('rfd').showPicker()}catch{}};$('rfd').onchange=()=>{const f=$('rfd').value;rp.fm=1;fecha(/^\d{4}-/.test(f)?f>today()?today():f:today());leerDicho()};
 $('rtj').onclick=e=>{const b=e.target.closest('[data-rt]');if(!b)return;if(b.dataset.rt==='+')rp.todas=1;else{rp.t=b.dataset.rt;rp.vm=0;$('rvt').value=vtoDe(rp.t,rp.f)}credito()};
@@ -1834,11 +1867,52 @@ function verPlan(){
 }
 $('opl').onclick=$('vpl').onclick=verPlan;
 const media=it=>amountOf(it,'9999-12'),fijos=()=>{const now=idx(today());for(const d of[0,-1,-2,1,2,3]){const l=ingresos(now+d).filter(o=>o.it.rep===1&&o.it.cur!=='USD');if(l.length)return l}return[]};
-const sueldo=()=>fijos().reduce((s,o)=>s+(o.it.varia?media(o.it):o.amount),0),extras=()=>fijos().reduce((s,{it})=>{if(!it.varia)return s;const l=cobrados(it).slice(-3);return s+(l.length?l.reduce((a,k)=>a+(it.hx?.[k]||0),0)/l.length:0)},0);
+const sueldo=()=>fijos().reduce((s,o)=>s+(o.it.varia?media(o.it):o.amount),0),extras=()=>fijos().reduce((s,{it})=>{if(it.he)return s+deSiempre(it);if(!it.varia)return s;const l=cobrados(it).slice(-3);return s+(l.length?l.reduce((a,k)=>a+(it.hx?.[k]||0),0)/l.length:0)},0);
 let vc=null;
-function cobrar(it,k){vc={id:it.id,k};$('va').value=num(amountOf(it,k),2);$('vh').value=it.hx?.[k]?num(it.hx[k]):'';$('verr').hidden=true;$('vdlg').showModal();$('va').focus();$('va').select()}
+function cobrar(it,k){const e=amountOf(it,k),x=it.he?horasDe(it,k).t:0;vc={id:it.id,k,e,a:num(e,2)};$('va').value=vc.a;$('vh').value=x?num(x):'';$('verr').hidden=true;verCobro();$('vdlg').showModal();$('va').focus();$('va').select()}
+// De qué está hecho el sueldo que calculó, y qué mirar si pagaron otra cosa
+function verCobro(){
+  const it=items.find(i=>i.id===vc.id),p=$('vi');p.hidden=!it?.he;if(!it?.he)return;const h=Math.max(0,parse($('vh').value)||0),q=horasDe(it,vc.k),b=baseDe(it,vc.k),x=porHoras(it,b,q.t?{c:q.c*h/q.t,d:q.d*h/q.t}:{c:h,d:0}),t=it.amts?.[vc.k]??r2(b+x),$$=v=>money(Math.round(v),it.cur);
+  if($('va').value===vc.a){vc.e=t;$('va').value=vc.a=num(t,2)}const a=parse($('va').value),d=a-t;
+  p.textContent=!(a>0)||Math.abs(d)<=t*.01?`${$$(b)} de sueldo${h?` y ${$$(x)} por ${hsx(h)}`:''}. Si cobraste otra cosa, corregilo.`:d<0?`Son ${$$(-d)} menos de lo que calculé.${h?` Fijate en el recibo si ${h===1?'está la hora extra':`están las ${num(h)} horas extra`}.`:''}`:`Son ${$$(d)} más de lo que calculé.`}
+$('va').oninput=$('vh').oninput=()=>{if(vc)verCobro()};
 $('vform').onsubmit=e=>{e.preventDefault();const a=parse($('va').value),h=parse($('vh').value);if(!(a>0)){$('verr').hidden=false;$('va').focus();return}
-  const{id,k}=vc;$('vdlg').close();quiet(save(id,()=>col.doc(id).update({amts:{[k]:a},hx:{[k]:h>0?h:null},paid:{[k]:today()}})));casa();toast(`Cobraste ${money(a,'ARS')}`,()=>quiet(save(id,()=>col.doc(id).update({amts:{[k]:null},hx:{[k]:null},paid:{[k]:null}}))))};
+  const{id,k}=vc,it=items.find(i=>i.id===id);if(!it)return $('vdlg').close();const pa=it.amts?.[k]??null,nuevo=h>0&&!it.he&&it.rep===1;$('vdlg').close();
+  quiet(save(id,()=>col.doc(id).update({amts:{[k]:a},hx:{[k]:h>0?h:it.he?0:null},paid:{[k]:today()},...(nuevo&&{he:{h:null,v:null}})})));casa();toast(`Cobraste ${money(a,it.cur)}${nuevo?'. Desde ahora podés anotar tus horas extra en el +':''}`,()=>quiet(save(id,()=>col.doc(id).update({amts:{[k]:pa},hx:{[k]:null},paid:{[k]:null},...(nuevo&&{he:null})}))))};
+// ---- Anotar horas extra: cuántas, qué día y cómo se pagan
+let zx={};const sueldos=()=>{const n=today().slice(0,7),l=items.filter(i=>i.kind==='i'&&i.rep===1&&(!i.end||i.end>=n)),e=l.filter(i=>i.he);return e.length?e:l},conExtra=()=>sueldos().find(i=>i.he);
+function abrirHoras({n=0,f}={}){const l=sueldos();if(!l.length){cargarSueldo();toast('Primero cargá tu sueldo');return}zx={id:l[0].id,n,f:f||today()};dibHoras();$('hxdlg').showModal();$('hxdlg').scrollTop=0}
+function dibHoras(){
+  const it=items.find(i=>i.id===zx.id),Q=sueldos();if(!it)return $('hxdlg').close();
+  const T=today(),Y=sumar(T,-1),n=zx.n,f=zx.f,d=zx.d??esDoble(f),k=zx.k||cobroDe(it,f),b=baseDe(it,k),una=porHoras(it,b,d?{c:0,d:1}:{c:1,d:0}),V=anotadas(it,k),L=Object.keys(it.ho||{}).filter(x=>it.ho[x]?.k===k).sort().reverse(),dia=k=>corta(occ(it,idx(k+'-01'))?.date||k+'-'+it.date.slice(8)),$$=v=>money(Math.round(v),it.cur),on=x=>`aria-pressed="${!!x}"`,otra=n&&(n>4||n%1);
+  const foco=$('hxbd').contains(document.activeElement)&&document.activeElement.dataset,ks=[];for(let m=idx(cobroDe(it,sumar(f,-31))+'-01');ks.length<4;m++)if(!it.paid?.[ymk(m)])ks.push(ymk(m));if(!ks.includes(k))ks.push(k);
+  $('hxbd').innerHTML=`${Q.length>1?`<h3 id="hxh0">¿De qué trabajo?</h3><div class="chips" role="group" aria-labelledby="hxh0">${Q.map(x=>`<button type="button" data-zq="${x.id}" ${on(x===it)}>${esc(x.name)}</button>`).join('')}</div>`:''}<h3 id="hxh1" style="margin-top:12px">¿Cuántas hiciste?</h3><div class="chips" role="group" aria-labelledby="hxh1">${[1,2,3,4].map(x=>`<button type="button" data-zn="${x}" ${on(x===n)}>${x}</button>`).join('')}<label class="${otra?'si':''}"><span>${otra?num(n):'Otra'}</span><select data-zo aria-label="Otra cantidad de horas"><option value=""></option>${Array.from({length:48},(_,i)=>(i+1)/2).map(x=>`<option value="${x}" ${x===n?'selected':''}>${num(x)} ${x===1?'hora':'horas'}</option>`).join('')}</select></label></div>
+<h3 id="hxh2">¿Qué día?</h3><div class="chips" role="group" aria-labelledby="hxh2"><button type="button" data-zf="${T}" ${on(f===T)}>Hoy</button><button type="button" data-zf="${Y}" ${on(f===Y)}>Ayer</button><label class="${f<Y?'si':''}"><span>${f<Y?corta(f):'Otro día'}</span><input type="date" data-zd max="${T}" value="${f}" aria-label="Otro día"></label></div>
+<h3 id="hxh3">¿Cómo te las pagan?</h3><div class="zt" role="group" aria-labelledby="hxh3"><button type="button" data-zt="0" ${on(!d)}>50% más<small>Día común</small></button><button type="button" data-zt="1" ${on(d)}>100% más<small>Sábado a la tarde, domingo o feriado</small></button></div>
+<p class="zr" role="status">${n?`Unos <b>${$$(una*n)}</b> más`:`Cada una, unos <b>${$$(una)}</b>`} en tu sueldo del <label><span>${dia(k)}</span><select data-zk aria-label="En qué sueldo entran">${ks.map(x=>`<option value="${x}" ${x===k?'selected':''}>${dia(x)}</option>`).join('')}</select></label></p><p class="hle" id="hxerr" role="alert" style="margin:0 0 10px" hidden></p>
+<button type="button" class="go" id="hxok" ${n?'':'disabled style="opacity:.45"'}>${n?`Anotar ${hsx(n)}`:'Elegí cuántas'}</button>${L.length?`<h3>Van ${hsx(V.t)}, unos ${$$(porHoras(it,b,V))}</h3>${L.map(x=>{const h=it.ho[x];return`<div class="zl"><span>${cap(DIA[dds(x)])} ${corta(x)}<small>${[h.c?hsx(h.c)+' al 50%':'',h.d?hsx(h.d)+' al 100%':''].filter(Boolean).join(' y ')}</small></span><b>${$$(porHoras(it,b,{c:h.c||0,d:h.d||0}))}</b><button type="button" class="nav" data-zx="${x}" aria-label="Sacar las horas del ${corta(x)}">✕</button></div>`}).join('')}`:''}`;
+  if(foco)for(const a of['zq','zn','zo','zf','zd','zt','zk'])if(a in foco){$('hxbd').querySelector(['zo','zd','zk'].includes(a)?`[data-${a}]`:`[data-${a}="${foco[a]}"]`)?.focus({preventScroll:true});break}
+}
+vivos.hxdlg=dibHoras;$('hxb').onclick=()=>abrirHoras();
+$('hxbd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,it=items.find(i=>i.id===zx.id);if(!it)return;
+  if(D.zq){zx={id:D.zq,n:zx.n,f:zx.f}}else if(D.zn)zx.n=+D.zn;else if(D.zf){zx.f=D.zf;zx.d=zx.k=undefined}else if(D.zt)zx.d=D.zt==='1';
+  else if(D.zx){const h=it.ho[D.zx];quiet(save(it.id,()=>col.doc(it.id).update({ho:{[D.zx]:null}})));toast('Horas borradas',()=>quiet(save(it.id,()=>col.doc(it.id).update({ho:{[D.zx]:h}}))));return}
+  else if(b.id==='hxok'){
+    const{n,f}=zx,d=zx.d??esDoble(f),k=zx.k||cobroDe(it,f),h=it.ho?.[f]||null,v={c:r2((h?.c||0)+(d?0:n)),d:r2((h?.d||0)+(d?n:0)),k};if(!n)return;
+    if(v.c+v.d>24){$('hxerr').textContent=`El ${corta(f)} ya tiene ${hsx(r2(v.c+v.d-n))}. Sumadas pasan las 24 del día.`;$('hxerr').hidden=false;return}
+    const un=porHoras(it,baseDe(it,k),d?{c:0,d:n}:{c:n,d:0}),o=occ(it,idx(k+'-01')),va=!!it.varia;$('hxdlg').close();
+    quiet(save(it.id,()=>col.doc(it.id).update({ho:{[f]:v},...(!it.he&&{he:{h:null,v:null},varia:true})})));casa();
+    toast(`${cap(hsx(n))}: unos ${money(Math.round(un),it.cur)} más${o?` el ${corta(o.date)}`:''}`,()=>quiet(save(it.id,()=>col.doc(it.id).update({ho:{[f]:h},...(!it.he&&{he:null,varia:va})}))));return}
+  dibHoras()};
+$('hxbd').onchange=e=>{const q=e.target,D=q.dataset,T=today();if('zo'in D)zx.n=+q.value||0;else if('zd'in D){zx.f=/^\d{4}-/.test(q.value)&&q.value<=T?q.value:T;zx.d=zx.k=undefined}else if('zk'in D)zx.k=q.value;dibHoras()};
+$('hxbd').addEventListener('click',e=>{if(e.target.matches('[data-zd]'))try{e.target.showPicker()}catch{}});
+// Cuántas van para el próximo sueldo, a la vista en el Panel
+function tarjetaHoras(){
+  const it=conExtra();if(!it)return'';const k0=cobroDe(it,today()),ks=[...new Set(Object.values(it.ho||{}).filter(h=>h&&!it.paid?.[h.k]).map(h=>h.k))].filter(k=>k>=ymk(idx(today())-1)).sort(),l=(ks.length?ks:[k0]).map(k=>({o:occ(it,idx(k+'-01')),r:anotadas(it,k),b:baseDe(it,k)})).filter(x=>x.o);if(!l.length)return'';
+  const $$=x=>money(Math.round(porHoras(it,x.b,x.r)),it.cur),a=l[0];
+  return card('Horas extra',`<p class="fr">${a.r.t?`Van ${num(a.r.t)} ${a.r.t===1?'hora':'horas'}`:'Todavía no anotaste'}</p><p class="hint" style="margin-bottom:2px">${a.r.t?`Son unos ${$$(a)} más en tu sueldo del ${corta(a.o.date)}.${l[1]?` Y ${num(l[1].r.t)} más para el ${corta(l[1].o.date)}, unos ${$$(l[1])}.`:''}`:`Anotalas cuando las hacés y mirá cuánto suman a tu sueldo del ${corta(a.o.date)}.`}</p>`,masBtn('Anotar','data-h2="horas"'))}
+// "Hice tres horas extra ayer"
+const horasDichas=t=>{const s=plain(t);if(!/\bextras?\b/.test(s)||!/\d\s*(h|hs|hrs)\b|\bhoras?\b/.test(s)||!sueldos().length)return null;const d=hablado(t.replace(/(\d)\s*(hs?|hrs)\b/gi,'$1 horas')),n=d.a+(/\by media\b/.test(s)&&d.a%1===0?.5:0);return n>0&&n<=24&&n%.5===0?{n,f:d.f}:null};
 const valorHora=()=>aj.horas>0?sueldo()/(aj.horas*52/12+extras()):0,horas=a=>valorHora()?a/valorHora():0;
 const num=(n,d=1)=>n.toLocaleString('es-AR',{maximumFractionDigits:d});
 function enHoras(a){const h=horas(a);return h<1?`${Math.max(1,Math.round(h*60))} minutos`:h<10?(x=>`${num(x)} ${x===1?'hora':'horas'}`)(Math.round(h*2)/2):`${num(h,0)} horas`}
@@ -1910,7 +1984,7 @@ const casa=()=>tab==='mas'?ir('ini',1):draw();
 $('rmas').onclick=()=>{const a=$('ra').value,n=dicho?.name||$('rv').value.trim();$('rdlg').close();open_({kind:'g',name:n,date:rp.f});$('fa').value=a.replace('$','');if(n)$('c-'+catDe(n)).checked=true;sync()};
 $('ting').onclick=()=>{$('tdlg').close();$('ing').click()};
 // ---- Los montos se ven con puntos mientras se escriben. Un punto o una coma sueltos son los centavos, y si después vienen tres números eran miles
-const MONTOS=['ra','ta','fa','va','gm','gt','pp','pt'];
+const MONTOS=['ra','ta','fa','va','gm','gt','pp','pt','fhv'];
 function enPesos(s,t,d){
   if(!/^(insertText|insertCompositionText|delete)/.test(t||'')||t==='insertText'&&d?.length>1&&s.replace('$','')===d){const a=parse(s);return a>=0?num(a,2):''}
   if(!t.startsWith('delete'))s=s.replace(/\.$/,',');
@@ -1925,19 +1999,23 @@ const HDIAS=[1,5,10,31],hMonto=s=>{const a=parse(s);return a>0?a:0};
 function hola(){
   if($('hola').open){if(hp===0)holaVer(0);return} // entró con su cuenta desde el saludo
   if(!ready||items.length||plata!==null||vistos.includes('hola')||window.entrada||document.querySelector('dialog[open]'))return;const n=window.nube?.estado();if(n?.mail&&!n.ultima)return;
-  hv={plata:'',sueldo:'',dia:0,varia:false,c:[]};hp=0;hl_ok=false;holaVer(1);$('hola').showModal();$('hl_t').tabIndex=-1;$('hl_t').focus({preventScroll:true})}
+  hv={plata:'',sueldo:'',dia:0,co:'',hx:0,c:[]};hp=0;hl_ok=false;holaVer(1);$('hola').showModal();$('hl_t').tabIndex=-1;$('hl_t').focus({preventScroll:true})}
 const alListo=f=>document.readyState==='loading'?addEventListener('DOMContentLoaded',f,{once:true}):f();
 const dias31=d=>Array.from({length:31},(_,i)=>`<option value="${i+1}" ${i+1===d?'selected':''}>${i+1}</option>`).join('');
 const hFila=(x,i,n)=>`<div class="hlr${n?' va':''}" data-i="${i}"><div>${icon({kind:'v',name:x.n,cat:x.k})}${x.o?`<input class="hln" data-hn autocomplete="off" maxlength="40" placeholder="¿Qué es?" value="${esc(x.n)}" aria-label="Qué cuenta es">`:`<b>${esc(x.n)}</b>`}<button type="button" class="nav" data-hq aria-label="Sacar ${esc(x.n||'esta cuenta')}">✕</button></div><div style="margin-top:8px"><input data-ha inputmode="numeric" autocomplete="off" placeholder="$ por mes" value="${x.a}" aria-label="Cuánto pagás por mes${x.n?' de '+esc(x.n):''}"><label><span>Vence el ${x.d}</span>${svg('chevron-right',16)}<select data-hd aria-label="Qué día vence">${dias31(x.d)}</select></label></div></div>`;
 const hChips=()=>`<h3>${hv.c.length?'¿Algo más?':'Tocá las que tengas'}</h3><div class="chips">${QUICK.map(([n,k],i)=>hv.c.some(x=>x.n===n)?'':`<button type="button" data-hc="${i}">${icon({kind:'v',name:n,cat:k})}${n}</button>`).join('')}<button type="button" data-hc="x">Otra</button></div>`;
+// Con horas extra pregunta cuántas, así el sueldo que viene no queda corto
+const HORAS=[5,10,20,30],hExtraT=()=>{const s=hMonto(hv.sueldo);return`Arriba va tu sueldo sin las horas extra.${s?` Cada una son unos ${money(Math.round(s*.0075),'ARS')}${hv.hx?`: con ${hv.hx}, cobrarías ${money(Math.round(s*(1+hv.hx*.0075)),'ARS')}`:''}.`:''}`};
+function hExtra(){const o=hv.hx&&!HORAS.includes(hv.hx);return hv.co==='x'?`<h3 id="hl_ht">¿Cuántas por mes, más o menos?</h3><div class="chips" role="group" aria-labelledby="hl_ht">${HORAS.map(n=>`<button type="button" data-hhs="${n}" aria-pressed="${hv.hx===n}">${n}</button>`).join('')}<label class="${o?'si':''}"><span>${o?hv.hx:'Otra'}</span><select id="hl_ho" aria-label="Otra cantidad de horas"><option value=""></option>${Array.from({length:80},(_,i)=>`<option ${i+1===hv.hx?'selected':''}>${i+1}</option>`).join('')}</select></label></div><p class="hlp" id="hl_ev" role="status" style="font-size:15.5px;margin-top:14px">${hExtraT()}</p>`:hv.co==='v'?'<p class="hlp" style="font-size:15.5px;margin-top:14px">Cuando cobres te pregunto cuánto fue, y con eso calculo el próximo.</p>':''}
+function verExtra(mira){$('hl_ex').innerHTML=hExtra();$('hl_co').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hco===hv.co));if(mira)$('hl_ex').lastElementChild?.scrollIntoView({block:'nearest',behavior:calma.matches?'auto':'smooth'})}
 const HP=[
   ()=>`${document.querySelector('#t-mas .masc').outerHTML}<h2 id="hl_t">Hola, soy Pesito</h2><p class="hlp hll">Tu plata ordenada,<br>tu cabeza despejada.</p>`,
   ()=>`<h2 id="hl_t">¿Cuánta plata tenés hoy?</h2><p class="hlp">Sumá efectivo, banco y billeteras. Más o menos está bien.</p><input class="hlm" id="hl_a" inputmode="numeric" autocomplete="off" placeholder="$0" value="${hv.plata}" aria-labelledby="hl_t">`,
-  ()=>`<h2 id="hl_t">¿Cuánto cobrás por mes?</h2><p class="hlp">Con eso sé hasta cuándo te tiene que durar la plata.</p><input class="hlm" id="hl_a" inputmode="numeric" autocomplete="off" placeholder="$0" value="${hv.sueldo}" aria-labelledby="hl_t"><h3>¿Qué día, más o menos?</h3><div class="chips" id="hl_d">${HDIAS.map(d=>`<button type="button" data-hdia="${d}" aria-pressed="${hv.dia===d}">${d===31?'Fin de mes':'El '+d}</button>`).join('')}<label class="${hv.dia&&!HDIAS.includes(hv.dia)?'si':''}"><span>${hv.dia&&!HDIAS.includes(hv.dia)?'El '+hv.dia:'Otro día'}</span><select id="hl_o" aria-label="Otro día"><option value=""></option>${dias31(hv.dia)}</select></label></div><p class="hle" id="hl_e" role="alert" hidden></p><label class="sw" id="hl_yw" style="margin-top:14px" hidden><span>Ya lo cobré<small>Está en la plata que puse recién</small></span><input type="checkbox" id="hl_y"></label><label class="sw" style="margin-top:4px"><span>Cambia todos los meses<small>Horas extra, comisiones, trabajos sueltos</small></span><input type="checkbox" id="hl_v" ${hv.varia?'checked':''}></label>`,
+  ()=>`<h2 id="hl_t">¿Cuánto cobrás por mes?</h2><p class="hlp">Con eso sé hasta cuándo te tiene que durar la plata.</p><input class="hlm" id="hl_a" inputmode="numeric" autocomplete="off" placeholder="$0" value="${hv.sueldo}" aria-labelledby="hl_t"><h3>¿Qué día, más o menos?</h3><div class="chips" id="hl_d">${HDIAS.map(d=>`<button type="button" data-hdia="${d}" aria-pressed="${hv.dia===d}">${d===31?'Fin de mes':'El '+d}</button>`).join('')}<label class="${hv.dia&&!HDIAS.includes(hv.dia)?'si':''}"><span>${hv.dia&&!HDIAS.includes(hv.dia)?'El '+hv.dia:'Otro día'}</span><select id="hl_o" aria-label="Otro día"><option value=""></option>${dias31(hv.dia)}</select></label></div><p class="hle" id="hl_e" role="alert" hidden></p><label class="sw" id="hl_yw" style="margin-top:14px" hidden><span>Ya lo cobré<small>Está en la plata que puse recién</small></span><input type="checkbox" id="hl_y"></label><h3 id="hl_ct">¿Siempre cobrás lo mismo?</h3><div class="chips" id="hl_co" role="group" aria-labelledby="hl_ct">${[['','Sí'],['x','Hago horas extra'],['v','Varía']].map(([v,t])=>`<button type="button" data-hco="${v}" aria-pressed="${hv.co===v}">${t}</button>`).join('')}</div><div id="hl_ex">${hExtra()}</div>`,
   ()=>`<h2 id="hl_t">¿Qué pagás todos los meses?</h2><p class="hlp" style="margin-bottom:16px">Poné cuánto y qué día vence. Si no sabés el monto justo, uno parecido.</p><div id="hl_l">${hv.c.map((x,i)=>hFila(x,i)).join('')}</div><p class="hle" id="hl_e" role="alert" style="margin:0 0 10px" hidden></p><div id="hl_h">${hChips()}</div>`,
   ()=>{
     const pd=porDia(),P=porPagar(31),V=P.slice(0,3),tot=add(P).ARS,av=window.nube&&!window.nube.estado().mail;
-    const top=pd&&pd.libre>0?`<h2 id="hl_t" style="font-size:22px;letter-spacing:-.02em;margin:0">Podés gastar</h2><p class="hlg"><span id="hl_g" data-v="${Math.floor(pd.libre/pd.dias)}">${money(Math.floor(pd.libre/pd.dias),'ARS')}</span><small>por día</small></p><p class="hlp" style="margin-top:12px">Hasta ${pd.hasta}${pd.pagar>0?', con lo que vence antes ya separado':''}.</p>`
+    const top=pd&&pd.libre>0?`<h2 id="hl_t" style="font-size:22px;letter-spacing:-.02em;margin:0">Podés gastar</h2><p class="hlg"><span id="hl_g" data-v="${Math.floor(pd.libre/pd.dias)}">${money(Math.floor(pd.libre/pd.dias),'ARS')}</span><small>por día</small></p><p class="hlp" style="margin-top:12px">Hasta ${pd.hasta}${pd.pagar>0?', con lo que vence antes ya separado':''}.${hv.co==='x'?' Cuando hagas horas extra, anotalas con el +.':''}</p>`
       :pd?`<h2 id="hl_t">Vas justo, pero ahora lo sabés</h2><p class="hlp">Hasta ${pd.hasta} te faltan <b style="color:var(--ink)">${money(Math.round(-pd.libre),'ARS')}</b>. Tranqui: te muestro qué vence primero, así lo vas acomodando.</p>`
       :`<h2 id="hl_t">Listo, ya podés empezar</h2><p class="hlp">${V.length?`En el próximo mes pagás <b style="color:var(--ink)">${money(Math.round(tot),'ARS')}</b> en cuentas. Cuando cargues cuánta plata tenés, vas a ver cuánto te queda por día.`:'Anotá tu primer gasto y miralo aparecer en el calendario.'}</p>`;
     return `${document.querySelector('#t-mas .masc').outerHTML}${top}${V.length?`<div class="hlv"><h3>Lo próximo que vence</h3>${V.map(o=>`<div>${icon(o.it)}<span>${esc(o.it.name)}<small>El ${corta(o.date)}</small></span><b>${money(o.amount,o.it.cur)}</b></div>`).join('')}${av?`<button type="button" data-cu="crear">${svg('bell-ring',20)}Avisame el día antes</button>`:''}</div>`:''}`}];
@@ -1955,7 +2033,7 @@ async function holaGuardar(){
   if(hl_ok)return;hl_ok=true;const T=today(),n=idx(T),L=[],dia=(m,d)=>`${ymk(m)}-${p2(Math.min(d,dim(m)))}`,p=hMonto(hv.plata),s=hMonto(hv.sueldo);
   const alta=d=>{const ref=col.doc();L.push(save(ref.id,()=>ref.set({ed:Date.now(),est:false,cur:'ARS',rep:1,n:null,paid:{},amts:{},hist:{},end:null,at:Date.now(),...d})))};
   if(p)L.push(save('_plata',()=>col.doc('_plata').set({monto:p,desde:T,base:r2(gastado(T))})));
-  if(s&&hv.dia){const f=dia(n,hv.dia);alta({kind:'i',name:'Sueldo',cat:'ing',amount:s,varia:hv.varia,date:f,paid:f<T?{[ymk(n)]:f}:f===T&&p&&(hv.ya??p>=s*.5)?{[ymk(n)]:sumar(T,-1)}:{}})}
+  if(s&&hv.dia){const f=dia(n,hv.dia);alta({kind:'i',name:'Sueldo',cat:'ing',amount:s,varia:!!hv.co,he:hv.co==='x'?{h:hv.hx||null,v:null}:null,date:f,paid:f<T?{[ymk(n)]:f}:f===T&&p&&(hv.ya??p>=s*.5)?{[ymk(n)]:sumar(T,-1)}:{}})}
   for(const x of hv.c){const a=hMonto(x.a),nm=limpio(x.n.trim());if(!a||!nm)continue;const f=dia(n,x.d);alta({kind:'v',name:nm,cat:x.k,amount:a,date:f<T?dia(n+1,x.d):f})}
   await Promise.all(L.map(quiet));mem={}}
 async function holaSeguir(){
@@ -1973,12 +2051,13 @@ $('hola').addEventListener('close',async()=>{if(hp<4)await holaGuardar();if(!vis
 $('hl_c').oninput=e=>{const q=e.target,i=q.closest('[data-i]')?.dataset.i;q.classList.remove('mal');if($('hl_e'))$('hl_e').hidden=true;
   if(q.id==='hl_a'||q.matches('[data-ha]')){if(i!=null)hv.c[i].a=q.value;else hv[hp===1?'plata':'sueldo']=q.value}
   else if(q.matches('[data-hn]')){hv.c[i].n=q.value;hv.c[i].k=catDe(q.value)}else if(q.matches('[data-hd]')){hv.c[i].d=+q.value;q.parentNode.firstChild.textContent='Vence el '+q.value}
-  else if(q.id==='hl_o'&&q.value)holaDia(+q.value);else if(q.id==='hl_v')hv.varia=q.checked;else if(q.id==='hl_y')hv.ya=q.checked;hYa();holaBoton()};
+  else if(q.id==='hl_o'&&q.value)holaDia(+q.value);else if(q.id==='hl_ho'){hv.hx=+q.value||0;verExtra(1)}else if(q.id==='hl_y')hv.ya=q.checked;if(q.id==='hl_a'&&$('hl_ev'))$('hl_ev').textContent=hExtraT();hYa();holaBoton()};
 // Si cobra justo hoy, puede que esa plata ya esté en lo que tiene: así no se suma dos veces
 function hYa(){if(hp!==2)return;const s=hMonto(hv.sueldo),hoy=hv.dia&&Math.min(hv.dia,dim(idx(today())))===+today().slice(8)&&s>0&&hMonto(hv.plata)>0;$('hl_yw').hidden=!hoy;if(hoy&&hv.ya===undefined)$('hl_y').checked=hMonto(hv.plata)>=s*.5}
 function holaDia(d){hv.dia=d;$('hl_d').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.hdia===d));const o=$('hl_o'),otro=!HDIAS.includes(d);o.parentNode.classList.toggle('si',otro);o.previousElementSibling.textContent=otro?'El '+d:'Otro día';if(!otro)o.value='';$('hl_e').hidden=true;hYa()}
 $('hl_c').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.hdia)holaDia(+b.dataset.hdia);
+  else if('hco'in b.dataset){hv.co=b.dataset.hco;verExtra(1)}else if(b.dataset.hhs){hv.hx=+b.dataset.hhs;verExtra(1);$('hl_ex').querySelector(`[data-hhs="${hv.hx}"]`).focus({preventScroll:true})}
   else if(b.dataset.hc){const q=QUICK[b.dataset.hc];hv.c.push(q?{n:q[0],k:q[1],a:'',d:10}:{n:'',k:'otr',a:'',d:10,o:1});$('hl_l').insertAdjacentHTML('beforeend',hFila(hv.c[hv.c.length-1],hv.c.length-1,1));$('hl_h').innerHTML=hChips();const f=$('hl_l').lastElementChild;f.querySelector(q?'[data-ha]':'[data-hn]').focus({preventScroll:true});f.scrollIntoView({block:'center',behavior:calma.matches?'auto':'smooth'})}
   else if('hq'in b.dataset){hv.c.splice(+b.closest('[data-i]').dataset.i,1);$('hl_l').innerHTML=hv.c.map((x,i)=>hFila(x,i)).join('');$('hl_h').innerHTML=hChips();$('hl_e').hidden=true}
   holaBoton()};
