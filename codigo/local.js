@@ -1,3 +1,5 @@
+// El iPhone desenfoca los primeros 30 px, debajo de la hora: ahí todo arranca un poco más abajo
+if('standalone'in navigator)document.documentElement.style.setProperty('--top','20px');
 // Guardado en el propio teléfono, con la misma interfaz que usa la app
 {
 const KEY='gastos-v1';let subs=[];
