@@ -108,11 +108,11 @@ window.masAlertas=n=>{const r=[],e=N?.estado(),T=new Date(),m=T.getFullYear()+'-
   if(!suelta&&(ios||andro)&&n>=3)r.push({k:'inicio|1',i:'smartphone',t:'Poné Pesito en tu inicio',s:'Queda con su ícono, como cualquier app',f:guia});
   return r};
 // Debajo de los primeros pasos
-window.antes=()=>{const a=!suelta&&(ios||andro),b=N&&!N.estado().mail;return a||b?`<div class="ini2">${a?'<button data-cu="inicio">Poner en mi inicio</button>':''}${b?'<button data-cu="entrar">Ya tengo cuenta</button>':''}</div>`:''};
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-cu]');if(b)b.dataset.cu==='inicio'?guia():abrirCuenta('entrar')});
+window.antes=()=>{const a=!suelta&&(ios||andro),b=N&&!N.estado().mail;return a||b?`<div class="ini2">${a?'<button data-cu="inicio">Poner en mi inicio</button>':b?'<button data-cu="crear">Crear mi cuenta</button>':''}${b?'<button data-cu="entrar">Ya tengo cuenta</button>':''}</div>`:''};
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-cu]');if(b)b.dataset.cu==='inicio'?guia():abrirCuenta(b.dataset.cu)});
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.ir&&!document.querySelector('dialog[open]'))irA(e.data.ir)});
 try{const d=sessionStorage.getItem('pesito-dice');if(d){sessionStorage.removeItem('pesito-dice');setTimeout(()=>toast(d),400)}}catch{}
-if(window.entrada==='?instalar')guia();
+if(window.entrada==='?instalar'){guia();$('in_x').blur()}
 piezas.otra();
 }
 </script>
