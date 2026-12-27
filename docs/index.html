@@ -206,8 +206,7 @@ button,label,summary,a,input,select{-webkit-tap-highlight-color:transparent}@med
 <section class="tab" id="t-pan" aria-labelledby="ti-pan" hidden><h2 class="ti" id="ti-pan">Panel</h2><div id="hero"></div>
 <div class="card"><div class="tools"><button id="opl"><i data-i="target"></i>Mi plan</button><button id="opu"><i data-i="shopping-bag"></i>¿Lo compro?</button><button id="ore"><i data-i="badge-percent"></i>Reintegros</button><button id="ome"><i data-i="piggy-bank"></i>Mi meta</button><button id="oin"><i data-i="trending-up"></i>Tu inflación</button><button id="oci"><i data-i="calendar-check"></i>Cierre del mes</button><button id="ors"><i data-i="file-text"></i>Resúmenes</button><button id="oyr"><i data-i="sparkles"></i>Tu año</button></div></div>
 <div id="pan"></div></section>
-<section class="tab" id="t-mes" aria-labelledby="ti-mes" hidden><h2 class="ti" id="ti-mes">Mes a mes</h2><div id="mh"></div>
-<div class="seg tres" id="vers" role="radiogroup" aria-label="Qué ver"><label><input type="radio" name="ver" value="mes" checked>Meses</label><label><input type="radio" name="ver" value="cat">Categorías</label><label><input type="radio" name="ver" value="cuo">Cuotas</label></div><div id="mb"></div></section>
+<section class="tab" id="t-mes" aria-labelledby="ti-mes" hidden><h2 class="ti" id="ti-mes">Mes a mes</h2><div class="seg tres" id="vers" role="radiogroup" aria-label="Qué ver"><label><input type="radio" name="ver" value="mes" checked>Meses</label><label><input type="radio" name="ver" value="cat">Categorías</label><label><input type="radio" name="ver" value="cuo">Cuotas</label></div><div id="mh"></div><div id="mb"></div></section>
 <section class="tab" id="t-mas" aria-labelledby="ti-mas" hidden>
 <svg class="masc" viewBox="0 0 220 158" aria-hidden="true"><path d="M40 78q0-14 14-16l98-11q14-1 16 12l2 15z" fill="#0a4d3c"/><g class="mo"><circle cx="110" cy="58" r="50" fill="#e9a21b"/><circle cx="110" cy="54" r="50" fill="#ffc93c"/><circle cx="110" cy="54" r="40" fill="none" stroke="#e9a21b" stroke-width="3.5"/><g class="oj" fill="#4a2c0a"><circle cx="95" cy="46" r="5.2"/><circle cx="125" cy="46" r="5.2"/></g><path d="M95 61q15 15 30 0" fill="none" stroke="#4a2c0a" stroke-width="5.5" stroke-linecap="round"/></g><rect x="28" y="78" width="164" height="76" rx="18" fill="#0f7b5f"/><path d="M40 90h140" stroke="#3fc79f" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round" opacity=".6"/><path d="M192 103h-30a13 13 0 0 0 0 26h30z" fill="#0a4d3c"/><circle cx="164" cy="116" r="6" fill="#ffc93c"/><rect class="mo" x="66" y="71" width="19" height="17" rx="8.5" fill="#ffc93c" stroke="#e9a21b" stroke-width="2.5"/><rect class="mo" x="135" y="71" width="19" height="17" rx="8.5" fill="#ffc93c" stroke="#e9a21b" stroke-width="2.5"/></svg>
 <h2 id="ti-mas">¿Qué querés registrar?</h2>
@@ -376,7 +375,7 @@ else idb('readonly',s=>s.get('ultima')).then(d=>{if(!d||typeof d!=='object')retu
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator){
   // Busca versiones nuevas al abrir y al volver a la app. Si ya la estás usando, espera a la próxima vez que vuelvas para no cortarte
-  const sw=navigator.serviceWorker,V='85f88372';let habia=!!sw.controller,nueva=false,toco=false;
+  const sw=navigator.serviceWorker,V='076cfc7e';let habia=!!sw.controller,nueva=false,toco=false;
   const recargar=()=>{if(nueva&&!document.querySelector('dialog[open]')){nueva=false;location.reload()}};
   addEventListener('pointerdown',()=>toco=true,{once:true,capture:true});
   sw.addEventListener('controllerchange',()=>{const h=habia;habia=true;if(h)sw.controller?.postMessage('version')});
@@ -1393,14 +1392,15 @@ function tMeses(){
   const now=idx(today()),a=Math.max(primero(),now-3),z=now+(lejos?12:6),A=[];for(let m=a;m<=z;m++)A.push(cuentaMes(m));
   const $a=v=>v?money(Math.round(v),'ARS'):'–',hay=diario()||Object.keys(usual()).length,B=A.filter(x=>x.m>=now-2),u=Object.values(usual()).reduce((s,v)=>s+v,0),g=diario(),tg=tengo();
   let h='';const fin=A[A.length-1],lar=f=>Math.max(5,...A.map(x=>$a(f(x)).length)),ch=lar(x=>x.ent)+lar(x=>x.sale)+lar(x=>x.queda)+7;
-  if(B.some(x=>x.ent))h+=card('Lo que te queda cada mes',barras(B.map(x=>({m:x.m,f:x.m>now,v:x.ent?x.queda:null})),null)+`<p class="hint" style="margin:8px 0 2px">${hay?seguir?'Los rayados son los que vienen, con lo que solés gastar.':'Los rayados son los que vienen. Todavía no cuentan lo que gastás cada día.':'Los rayados son los que vienen, con lo que ya está cargado.'}</p>`);
-  h+=card('',`<table class="mt" style="--c:${ch}"><thead><tr><th>Mes</th><th>Entra</th><th>Sale</th><th>Queda</th></tr></thead><tbody>${A.map(x=>`<tr data-mo="${x.m}" class="${x.m<now?'pas':''}"><th scope="row"><button>${nomM(x.m)}${x.m===now?'<small>este mes</small>':''}</button></th><td>${$a(x.ent)}</td><td>${$a(x.sale)}</td><td class="${x.ent?x.queda<0?'su':'ba':''}">${x.ent?money(Math.round(x.queda),'ARS'):'–'}</td></tr>`).join('')}</tbody></table>
+  const graf=B.some(x=>x.ent)?card('Lo que te queda cada mes',barras(B.map(x=>({m:x.m,f:x.m>now,v:x.ent?x.queda:null})),null)+`<p class="hint" style="margin:8px 0 2px">${hay?seguir?'Los rayados son los que vienen, con lo que solés gastar.':'Los rayados son los que vienen. Todavía no cuentan lo que gastás cada día.':'Los rayados son los que vienen, con lo que ya está cargado.'}</p>`):'';
+  h+=card('',`<table class="mt" style="--c:${ch}"><thead><tr><th>Mes</th><th>Entra</th><th>Sale</th><th>Queda</th></tr></thead><tbody>${A.map(x=>`<tr data-mo="${x.m}" class="${x.m<now?'pas':x.m===now?'hoy':''}"><th scope="row"><button>${nomM(x.m)}${x.m===now?'<small>este mes</small>':''}</button></th><td>${$a(x.ent)}</td><td>${$a(x.sale)}</td><td class="${x.ent?x.queda<0?'su':'ba':''}">${x.ent?money(Math.round(x.queda),'ARS'):'–'}</td></tr>`).join('')}</tbody></table>
   <button class="lnk" data-lejos style="width:100%;justify-content:center;margin:0">${lejos?'Ver menos meses':'Ver hasta '+MES[(now+12)%12]}</button>`);
-  if(hay)h+=card('',`<label class="sw" style="min-height:48px"><span>Sumar lo que suelo gastar<small>${[g?money(g,'ARS')+' por día':'',u?money(Math.round(u/1000)*1000,'ARS')+' por mes con tarjeta':''].filter(Boolean).join(' y ')}</small></span><input type="checkbox" id="mseg" ${seguir?'checked':''}></label>`);
   const est=A.some(x=>x.fac.length),not=['Tocá un mes para ver de qué está hecho.',est?'La luz, el gas y lo que todavía no llegó van estimados con la última factura.':'',!aj.dolar&&A.some(x=>add(x.L).USD)?'No suma lo que está en dólares: poné a cuánto lo tomo en Perfil.':''];
   if(tg!==null&&fin.ent){let s=tg;for(const o of month(now))if(!o.paid)s-=ps(o.it,o.amount);for(const o of late())s-=ps(o.it,o.amount);for(const o of ingresos(now))if(!o.paid)s+=ps(o.it,o.amount);const G=!!hay,x0=cuentaMes(now,G);s-=x0.est+x0.dia;for(let m=now+1;m<=z;m++)s+=cuentaMes(m,G).queda;
     not.unshift(`<b style="color:var(--ink);font-weight:600">${G?'Si seguís gastando como ahora':'Sin contar lo que gastes día a día'}, a fin de ${MES[z%12]} ${s<0?'te estarían faltando':'tendrías'} ${money(Math.round(Math.abs(s)),'ARS')}.</b>`)}
-  return h+`<p class="hint" style="margin:0 4px 16px">${not.filter(Boolean).join(' ')}</p>`;
+  h+=`<p class="hint" style="margin:0 4px 16px">${not.filter(Boolean).join(' ')}</p>`;
+  if(hay)h+=card('',`<label class="sw" style="min-height:48px"><span>Sumar lo que suelo gastar<small>${[g?money(g,'ARS')+' por día':'',u?money(Math.round(u/1000)*1000,'ARS')+' por mes con tarjeta':''].filter(Boolean).join(' y ')}</small></span><input type="checkbox" id="mseg" ${seguir?'checked':''}></label>`);
+  return h+titular()+graf;
 }
 function tCats(){
   const now=idx(today()),a=Math.max(primero(),now-5),ms=[],G={},tot={};for(let m=a;m<=now;m++){ms.push(m);porCat(month(m)).forEach(c=>{(G[c.k]??={})[m]=c.v;tot[m]=(tot[m]||0)+c.v})}
@@ -1422,7 +1422,7 @@ function tCuotas(){
     +card('Una por una',Q.map(q=>{const a=q.f[0];return`<button class="cuo" data-e="${esc(q.it.id)}" data-m="${idx(a.date)}"><span class="dl"><span style="font-weight:600">${esc(q.it.name)}</span><span>${money(a.amount,q.it.cur)}</span></span><span class="pgs" style="display:block"><i style="width:${q.va/q.it.n*100}%;background:var(--ok);opacity:1"></i></span><small>${q.va?`Van ${q.va} de ${q.it.n}`:`Son ${q.it.n}`}. ${q.f.length===1?'Falta la última':`Faltan ${q.us?money(q.f.reduce((s,o)=>s+o.amount,0),'USD'):money(q.falta,'ARS')}, hasta ${nomM(q.fin,1).toLowerCase()}`}.</small></button>`}).join(''));
 }
 function dibMes(){
-  $('mh').innerHTML=titular();$('mb').hidden=$('vers').hidden=!items.length;$('mb').innerHTML=!items.length?'':ver==='mes'?tMeses():ver==='cat'?tCats():tCuotas();const z=$('mz');if(z)z.scrollLeft=z.scrollWidth;
+  $('mh').innerHTML=items.length?'':titular();$('mb').hidden=$('vers').hidden=!items.length;$('mb').innerHTML=!items.length?'':ver==='mes'?tMeses():ver==='cat'?tCats():tCuotas();const z=$('mz');if(z)z.scrollLeft=z.scrollWidth;
 }
 $('t-mes').onchange=e=>{if(e.target.name==='ver'){ver=e.target.value;dibMes()}else if(e.target.id==='mseg'){seguir=e.target.checked;mem={};dibMes()}};
 $('t-mes').onclick=e=>{const q=s=>e.target.closest(s);let b;if(q('[data-h=sueldo]'))cargarSueldo();else if(q('[data-lejos]')){lejos=!lejos;dibMes()}else if(b=q('[data-cm]')){const[k,m]=b.dataset.cm.split('|');detCat(k,+m)}else if(b=q('[data-mo]'))detMes(+b.dataset.mo);else if(b=q('[data-bm-m]'))detMes(+b.dataset.bmM);else acciones(e)};
