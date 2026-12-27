@@ -761,17 +761,20 @@ const renglones=L=>{const t=resumen(L);if(t){tarjeta(t);return}const c=cuentaMP(
 let tj=null;
 // Si ya le pusiste categoría a ese comercio, la próxima vez entra con esa
 const catDe=n=>memo('catde',()=>{const g=Object.create(null);for(const i of items)if(i.cat&&CATS[i.cat]&&i.kind!=='i'){const k=plain(i.name),a=g[k];if(!a||(i.ed||i.at||0)>=(a.ed||a.at||0))g[k]=i}return g})[plain(n)]?.cat||guess(n);
+// Y si le cambiaste el nombre (EBANX por Uber), también entra con el que le pusiste
+const nomDe=n=>memo('nomde',()=>{const g=Object.create(null);for(const i of items)if(i.orig){const k=plain(i.orig),a=g[k];if(!a||(i.ed||i.at||0)>=(a.ed||a.at||0))g[k]=i}return g})[plain(n)]?.name||n;
+const suNombre=n=>{const x=nomDe(n);return plain(x)===plain(n)?{name:n}:{name:x,orig:n}};
 // Algo que ya se anotó a mano: mismo monto y moneda, con pocos días de diferencia
 const anotado=(o,us,t)=>items.find(i=>!us.has(i.id)&&!i.imp&&!i.mail&&!i.res&&!i.prov&&!i.rep&&(i.kind==='g'||t&&i.tj&&i.compra)&&i.amount===o.a&&(i.cur==='USD')===(o.cur==='USD')&&Math.abs(days(i.compra||i.date,o.date))<=3);
 function tarjeta(t){
   const known=new Set(items.flatMap(i=>[i.id,...Object.keys(i.src||{})])),mails=items.filter(i=>i.mail&&i.kind==='g');tj=t;
   const hay=items.some(i=>i.tj===t.marca&&i.date<t.vto);
   const usados=new Set();
-  found=t.l.filter(o=>!known.has(o.h)).map(o=>{const us=o.cur==='USD',
+  found=t.l.filter(o=>!known.has(o.h)).map(o=>{const us=o.cur==='USD',sn=o.ant?{name:o.name}:suNombre(o.name),
     // cuotas que ya entraron por el mail o por un resumen anterior
     m=o.q?items.find(i=>i.n===o.q[1]&&(i.cur==='USD')===us&&Math.abs(i.amount-o.a)<2&&(i.est||i.tj)):mails.find(i=>i.amount===o.a&&(i.cur==='USD')===us&&Math.abs(days(i.date,o.date))<=3);
     const an=!m&&!o.q&&!o.ant?anotado(o,usados,1):null;if(an)usados.add(an.id);
-    return{...o,t:1,m,an,cat:an?.cat&&an.cat!=='otr'?an.cat:o.ant||/^(plan v|financiaci)/i.test(o.name)?'tar':catDe(o.name),on:o.ant?!hay:!m||!!(o.q&&m.est)}}).sort((x,y)=>x.date<y.date?1:-1);
+    return{...o,...sn,t:1,m,an,cat:an?.cat&&an.cat!=='otr'?an.cat:o.ant||/^(plan v|financiaci)/i.test(o.name)?'tar':catDe(sn.name),on:o.ant?!hay:!m||!!(o.q&&m.est)}}).sort((x,y)=>x.date<y.date?1:-1);
   const s=c=>t.l.filter(o=>o.cur===c).reduce((a,o)=>a+o.a,0),A=Math.round(s('ARS')*100)/100;
   mostrar(t.l.length,`${t.marca}. ${both({ARS:A,USD:s('USD')})} en total.${t.total&&Math.abs(t.total-A)>1?` El resumen dice ${money(t.total,'ARS')}: puede incluir saldo anterior o descuentos. Revisá que no falte nada.`:t.total?' Coincide con el total del resumen.':''}${t.dev?` Dejé afuera ${t.dev===1?'una devolución':t.dev+' devoluciones'} sin compra a la que restarla.`:''}`);
   $('tvw').hidden=$('tpw').hidden=false;$('tv').value=t.vto||'';$('tp').checked=!!t.vto&&t.vto<today();
@@ -793,7 +796,8 @@ function preview(rows,c){tj=null;cta=c||null;const todas=rows;
     if(y)used.add(y.it.id+y.key);
     const pr=cta&&/transferencia enviada/.test(nm)&&cta.titular.length>1&&cta.titular.filter(w=>nm.includes(w)).length>=Math.min(3,cta.titular.length);
     const an=!v&&!y?anotado(o,used):null;if(an)used.add(an.id);
-    return{...o,name:cta?corto(o.name):o.name,v,y,pr,an,cat:catDe(cta?corto(o.name):o.name),on:!y&&!pr&&!an&&!/reserva|inversion|plazo fijo|pago (de )?(tu |la )?tarjeta|fondo comun|entre cuentas|cuenta propia/.test(nm)};
+    const sn=suNombre(cta?corto(o.name):o.name);
+    return{...o,...sn,v,y,pr,an,cat:catDe(sn.name),on:!y&&!pr&&!an&&!/reserva|inversion|plazo fijo|pago (de )?(tu |la )?tarjeta|fondo comun|entre cuentas|cuenta propia/.test(nm)};
   });
   let x='';if(cta){const s=Math.round(readRows(rows).reduce((a,o)=>a+(o.cur==='ARS'?o.a:0),0)*100)/100,d=Math.round(todas.filter(r=>/^devoluci/.test(plain(r[1]))).reduce((a,r)=>a+Math.abs(toNum(r[2])),0)*100)/100;x=cta.salidas&&Math.abs(cta.salidas-s-d)<1?`Coincide con las salidas del resumen (${money(cta.salidas,'ARS')}${d?`, y ${money(d,'ARS')} te los devolvieron`:''}).`:cta.salidas?`El resumen dice que salieron ${money(cta.salidas,'ARS')} y leí ${money(s,'ARS')}. Revisá que no falte nada.`:''}
   mostrar(all.length,x);
@@ -857,9 +861,9 @@ $('isave').onclick=async()=>{
       if(o.t){const vt=$('tv').value,[k,n_]=o.q||[1,0],ini=ymk(idx(vt)-k+1)+vt.slice(7),pg={};if(o.q)for(let j=1;j<k;j++)pg[ymk(idx(vt)-k+j)]=ymk(idx(vt)-k+j)+vt.slice(7);if($('tp').checked)pg[o.q?ymk(idx(vt)):'once']=vt<today()?vt:today();
         if(o.an)await save(o.an.id,()=>put(()=>col.doc(o.an.id).update({kind:'v',tj:tj.marca,compra:o.date,date:ini,rep:0,n:null,est:false,res:rid,paid:pg,src:{[o.h]:1}})));
         else if(o.m)await save(o.m.id,()=>put(()=>col.doc(o.m.id).update({...(o.m.tj?{dias:{[ymk(idx(vt))]:+vt.slice(8)}}:{date:ini}),est:false,tj:tj.marca,paid:pg,src:{[o.h]:1}})));
-        else await save(o.h,()=>put(()=>col.doc(o.h).set({est:false,res:rid,name:o.name,kind:'v',tj:tj.marca,compra:o.date,cur:o.cur,date:ini,rep:o.q?1:0,n:o.q?n_:null,cat:o.cat,amount:o.a,paid:pg,amts:{},hist:{},end:null,at:Date.now()})))}
+        else await save(o.h,()=>put(()=>col.doc(o.h).set({est:false,res:rid,name:o.name,...(o.orig?{orig:o.orig}:{}),kind:'v',tj:tj.marca,compra:o.date,cur:o.cur,date:ini,rep:o.q?1:0,n:o.q?n_:null,cat:o.cat,amount:o.a,paid:pg,amts:{},hist:{},end:null,at:Date.now()})))}
       else if(o.v)await save(o.v.it.id,()=>put(()=>col.doc(o.v.it.id).update({paid:{[o.v.key]:o.date},amts:{[o.v.key]:o.a},src:{[o.h]:1}})));
-      else await save(o.h,()=>put(()=>col.doc(o.h).set({imp:1,...(rid?{res:rid}:{}),name:o.name,kind:'g',cur:o.cur,date:o.date,rep:0,n:null,cat:o.cat,amount:o.a,paid:{},amts:{},hist:{},end:null,at:Date.now()})));
+      else await save(o.h,()=>put(()=>col.doc(o.h).set({imp:1,...(rid?{res:rid}:{}),name:o.name,...(o.orig?{orig:o.orig}:{}),kind:'g',cur:o.cur,date:o.date,rep:0,n:null,cat:o.cat,amount:o.a,paid:{},amts:{},hist:{},end:null,at:Date.now()})));
       n++;
     },L=window.respaldo?40:1;quieto=true;
     for(let i=0;i<l.length;i+=L){b.textContent=`Guardando ${i+1} de ${l.length}`;await Promise.all(l.slice(i,i+L).map(uno))}
@@ -921,7 +925,7 @@ async function syncMail(){
           const own=o.kw&&month(idx(o.date)).find(x=>x.it.kind!=='g'&&!x.it.mail&&x.it.rep&&o.kw.test(plain(x.it.name)));
           const dup=o.kind==='g'&&items.some(i=>i.kind==='g'&&!i.mail&&i.amount===o.a&&(i.cur==='USD')===(o.cur==='USD')&&Math.abs(days(i.date,o.date))<=3);
           if(own){if(!own.paid)await save(own.it.id,()=>col.doc(own.it.id).update({amts:{[own.key]:o.a}}));b++}
-          else if(!dup){await save(k,()=>col.doc(k).set({name:o.name,kind:o.kind,cur:o.cur,date:o.date,rep:o.rep||0,n:o.n||null,cat:o.cat||guess(o.name),amount:o.a,paid:{},amts:{},hist:{},end:null,mail:1,est:!!o.est,at:Date.now()}));o.kind==='v'&&!o.n?b++:n++}
+          else if(!dup){const sn=suNombre(o.name);await save(k,()=>col.doc(k).set({...sn,kind:o.kind,cur:o.cur,date:o.date,rep:o.rep||0,n:o.n||null,cat:o.cat||catDe(sn.name),amount:o.a,paid:{},amts:{},hist:{},end:null,mail:1,est:!!o.est,at:Date.now()}));o.kind==='v'&&!o.n?b++:n++}
         }
       }
       await save('_mail',()=>col.doc('_mail').set({seen:{...seen_,...mark}}));seen_={...seen_,...mark};
@@ -997,6 +1001,7 @@ F.onsubmit=e=>{
   if(edit&&!old){$('dlg').close();toast('Ese ítem ya no existe.');return}
   if(old){
     if(old.dias&&date!==old.date)d.dias=null;
+    if((old.imp||old.mail||old.res)&&plain(name)!==plain(old.name))d.orig=plain(name)===plain(old.orig||old.name)?null:old.orig||old.name;
     const k=edit.key,was=amountOf(old,k);
     if(old.rep&&rep){
       if(Math.abs(a-was)>.004){if(val('sc')==='one')d.amts={[k]:a};else{d.hist={[k]:a};d.amts={[k]:null};for(const x in old.hist||{})if(x>k)d.hist[x]=null;for(const x in old.amts||{})if(x>k)d.amts[x]=null}}
@@ -1004,7 +1009,7 @@ F.onsubmit=e=>{
       d.amount=a;d.amts={};d.hist={};for(const x in old.amts||{})d.amts[x]=null;for(const x in old.hist||{})d.hist[x]=null;
       const p=old.paid?.[k];if(!!old.rep!==!!rep&&p)d.paid={[rep?date.slice(0,7):'once']:p};
     }
-    quiet(save(old.id,()=>col.doc(old.id).update(d)));
+    quiet(save(old.id,()=>col.doc(old.id).update(d)));parecidos(old,d);
   }else{
     // Si anota el sueldo a mano y ya estaba esperado, es el mismo: lo marca como cobrado y no lo suma dos veces
     const RS=/sueldo|haberes|salario|quincena/,pn=plain(name),dup=d.kind==='i'&&!rep&&d.cur!=='USD'&&cobrosCerca().find(o=>Math.abs(days(date,o.date))<=15&&(plain(o.it.name)===pn||RS.test(pn)&&RS.test(plain(o.it.name))));
@@ -1215,6 +1220,12 @@ $('al').addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;if(b=q
 
 // ---- Ponerle categoría a lo que quedó en Otros, un nombre a la vez
 let cola=[],saltados=new Set();
+// Al corregir algo que llegó solo, ofrece cambiar también los que se llaman igual
+function parecidos(old,d){
+  const k=plain(old.name),de=i=>i.imp||i.mail||i.res;if(!de(old)||d.kind==='i'||old.kind==='i'||plain(d.name)===k&&d.cat===old.cat)return;
+  const l=items.filter(i=>i.id!==old.id&&i.kind!=='i'&&de(i)&&plain(i.name)===k&&(plain(d.name)!==k||i.cat!==d.cat)),pone=async(l,f)=>{for(const i of l)await save(i.id,()=>col.doc(i.id).update(f(i)))};
+  if(l.length)toast(`Hay ${l.length} más de ${old.name}`,()=>pone(l,i=>({name:d.name,cat:d.cat,orig:plain(d.name)===plain(i.orig||i.name)?null:i.orig||i.name,ed:Date.now()})).then(()=>toast(l.length===1?'Listo, 1 cambiado':`Listo, ${l.length} cambiados`,()=>quiet(pone(l,i=>({name:i.name,cat:i.cat,orig:i.orig||null,ed:i.ed||null}))))).catch(()=>{}),l.length===1?'Cambiarlo':'Cambiar todos');
+}
 function sinCat(){
   return memo('sincat',()=>{const T=today(),g=Object.create(null);let n=0,v=0;for(const i of items)if(i.kind!=='i'&&i.cat==='otr'&&!i.rep&&!i.prov&&(i.compra||i.date)<=T&&days(i.compra||i.date,T)<92){n++;v+=ps(i,i.amount);const k=plain(i.name);(g[k]??={n:i.name,l:[],v:0}).l.push(i);g[k].v+=ps(i,i.amount)}
     return{n,v,g:Object.entries(g).map(([k,x])=>({k,...x})).sort((a,b)=>b.v-a.v)}});
@@ -1286,7 +1297,7 @@ function radio(id){
     const e=Object.values(g).sort((a,b)=>b.v-a.v),top=e.find(x=>!['tar','imp','casa'].includes(x.it.cat)&&!/^transferencia/i.test(x.n)&&x.c>1&&pct(x.v)>=5),tr=P.filter(o=>/^transferencia/i.test(o.it.name)),eb=e.find(x=>/^ebanx/i.test(x.n)&&x.c>2),banco=P.filter(o=>o.it.cat==='imp'||/^intereses/i.test(o.it.name)),b=ars(banco),fin=P.filter(o=>/^financiaci|^plan v/i.test(o.it.name));
     if(top)h+=con(`<b class="cifra">${pct(top.v)}% se fue en ${esc(top.n)}</b>`,`${money(top.v,'ARS')} en ${top.c} compras, unos ${money(Math.round(top.v/top.c),'ARS')} cada una.${valorHora()?` Son ${enHoras(top.v)} de tu trabajo.`:''} Con una menos cada tres te quedaban ${money(Math.round(top.v/3),'ARS')}.`);
     if(tr.length>1)h+=con(`<b class="cifra">${pct(ars(tr))}% fueron transferencias</b>`,`${money(ars(tr),'ARS')} en ${tr.length}. El resumen no dice para qué eran: tocá cada una en la lista del mes y ponele una categoría.`);
-    if(eb)h+=con(`${eb.c} pagos chicos a EBANX suman ${money(eb.v,'ARS')}`,'EBANX cobra en nombre de apps, juegos y tiendas del exterior. Si no reconocés alguno, fijate en Mercado Pago a qué corresponde.');
+    if(eb)h+=con(`${eb.c} pagos chicos a EBANX suman ${money(eb.v,'ARS')}`,'EBANX cobra en nombre de otros, como Uber o tiendas del exterior. Cuando sepas cuál es, tocá uno, cambiale el nombre y me acuerdo para los próximos.');
     if(r.tipo!=='cuenta'&&b)h+=con(`${money(b,'ARS')} de impuestos e intereses`,`No compraste nada con esa plata: ${banco.length===1?'es un cargo':'son '+banco.length+' cargos'} del banco.`);
     if(fin.length)h+=con(`${money(ars(fin),'ARS')} de una financiación anterior`,fin.map(o=>o.q||'').filter(Boolean).join(', ')+(fin[0].it.n?`. Termina en ${MES[(idx(fin[0].it.date)+fin[0].it.n-1)%12]}.`:''));
     h+='<h3>A dónde se fue</h3>'+e.slice(0,8).map(x=>`<div class="cat"><span>${esc(x.n)}${x.c>1?` <span style="color:var(--mut)">× ${x.c}</span>`:''}</span><span class="amt">${money(x.v,'ARS')}</span><div><i style="width:${x.v/e[0].v*100}%;background:${(CATS[x.it.cat]||CATS.otr)[1]}"></i></div></div>`).join('')+(e.length>8?`<p class="hint">Y ${e.length-8} más por ${money(e.slice(8).reduce((a,x)=>a+x.v,0),'ARS')}.</p>`:'');
