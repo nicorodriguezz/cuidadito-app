@@ -397,7 +397,7 @@ else idb('readonly',s=>s.get('ultima')).then(d=>{if(!d||typeof d!=='object')retu
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator){
   // Busca versiones nuevas al abrir y al volver a la app. Si ya la estás usando, espera a la próxima vez que vuelvas para no cortarte
-  const sw=navigator.serviceWorker,V='bc0f48fc';let habia=!!sw.controller,nueva=false,toco=false;
+  const sw=navigator.serviceWorker,V='a1f90abf';let habia=!!sw.controller,nueva=false,toco=false;
   const recargar=()=>{if(nueva&&!document.querySelector('dialog[open]')){nueva=false;location.reload()}};
   addEventListener('pointerdown',()=>toco=true,{once:true,capture:true});
   sw.addEventListener('controllerchange',()=>{const h=habia;habia=true;if(h)sw.controller?.postMessage('version')});
@@ -1721,7 +1721,7 @@ function leerDicho(){
   const ma=parse($('ra').value),mano=!rp.auto&&ma>0;
   if(mano){const n=rp.frase===t?hablado(t).name:cap(t.slice(0,60)||' ').trim();dicho=t?{a:ma,cur:'ARS',name:n,cat:n?catDe(n):'otr'}:null}
   else{dicho=t?hablado(t):null;if(dicho?.a){rp.auto=true;rp.frase=t;$('ra').value=dicho.cur==='USD'?'':'$'+num(dicho.a,2);if(!rp.fm&&dicho.f!==today()){fecha(dicho.f);rp.fa=1}else if(!rp.fm&&rp.fa){fecha(today());rp.fa=0}}else if(rp.auto){$('ra').value='';rp.auto=false}}
-  const d=dicho;$('rok').hidden=!d||!d.a;$('rno').hidden=!t||!!d.a;$('rcats').querySelectorAll('[data-rc]').forEach(b=>b.classList.toggle('sug',!!d&&d.cat!=='otr'&&b.dataset.rc===d.cat));if(rp.c)credito();
+  const d=dicho;cabe($('ra'),$('ra').value);$('rok').hidden=!d||!d.a;$('rno').hidden=!t||!!d.a;$('rcats').querySelectorAll('[data-rc]').forEach(b=>b.classList.toggle('sug',!!d&&d.cat!=='otr'&&b.dataset.rc===d.cat));if(rp.c)credito();
   if(d&&d.a){$('rerr').hidden=true;$('rok').innerHTML=`Guardar ${money(d.a,d.cur)} en ${esc(nomCat(d.cat))}<small>${esc(d.name||'Sin nombre')}${rp.f===today()?'':', '+corta(rp.f)}</small>`}
 }
 $('rv').oninput=leerDicho;$('rv').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();leerDicho();if(!$('rok').hidden)$('rok').click()}};
@@ -1964,7 +1964,7 @@ $('xb').addEventListener('click',e=>{const b=e.target.closest('[data-otro]');if(
 $('oci').onclick=cierre;
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 // Carga en dos toques
-function abrirRap(f){rp={f:today(),c:0};dicho=null;$('ra').value=$('rv').value=$('rcu').value=$('rvt').value='';$('rfd').max=today();$('rok').hidden=$('rno').hidden=$('rerr').hidden=true;pista('');$('rcats').querySelectorAll('.sug').forEach(b=>b.classList.remove('sug'));fecha(f||today());$('rdlg').showModal();$('rdlg').scrollTop=0;$('rfi').scrollLeft=0;guiar();$('ra').focus()}
+function abrirRap(f){rp={f:today(),c:0};dicho=null;$('ra').value=$('rv').value=$('rcu').value=$('rvt').value='';$('ra').style.fontSize='';$('rfd').max=today();$('rok').hidden=$('rno').hidden=$('rerr').hidden=true;pista('');$('rcats').querySelectorAll('.sug').forEach(b=>b.classList.remove('sug'));fecha(f||today());$('rdlg').showModal();$('rdlg').scrollTop=0;$('rfi').scrollLeft=0;guiar();$('ra').focus()}
 $('rap').onclick=()=>abrirRap();
 $('rcats').onclick=e=>{const b=e.target.closest('[data-rc]');if(!b||!$('rdlg').open)return;const us=dicho?.cur==='USD'&&!$('ra').value,a=us?dicho.a:parse($('ra').value);if(!(a>0)){$('rerr').textContent=$('ra').value.trim()?'Fijate el monto, así no lo puedo guardar.':'Primero poné el monto.';$('rerr').hidden=false;$('ra').focus();return}
   guardarRap(b.dataset.rc,a,dicho?.name||'',us?'USD':'ARS')};
@@ -1990,8 +1990,10 @@ function enPesos(s,t,d){
   if(!t.startsWith('delete'))s=s.replace(/\.$/,',');
   let[e,...c]=s.replace(/[^\d,]/g,'').split(',');c=c.length?c.join(''):null;if(c?.length>2){e+=c;c=null}
   e=e.replace(/^0+(?=\d)/,'').slice(0,11);return e||c!==null?(e||'0').replace(/\B(?=(\d{3})+$)/g,'.')+(c!==null?','+c:''):''}
+// Un monto larguísimo se achica hasta entrar entero
+const cabe=(e,s)=>{e.style.fontSize='';const a=parseFloat(getComputedStyle(e).fontSize),b=Math.floor(e.clientWidth/[...s].reduce((x,c)=>x+(/\d/.test(c)?.63:c==='$'?.65:.3),0));if(b<a)e.style.fontSize=b+'px'};
 document.addEventListener('input',e=>{const q=e.target;if(!MONTOS.includes(q.id)&&!q.matches?.('.hlm,[data-ha]'))return;
-  const p=q.id==='ra'||!MONTOS.includes(q.id)?'$':'',s=q.value,der=s.slice(q.selectionStart??s.length).replace(/[^\d,]/g,'').length,x=enPesos(s,e.inputType,e.data),v=x&&p+x;if(v===s)return;
+  const p=q.id==='ra'||!MONTOS.includes(q.id)?'$':'',s=q.value,der=s.slice(q.selectionStart??s.length).replace(/[^\d,]/g,'').length,x=enPesos(s,e.inputType,e.data),v=x&&p+x;if(q.matches('.hlm,#ra'))cabe(q,v);if(v===s)return;
   q.value=v;let i=v.length;for(let n=der;n&&i;)if(/[\d,]/.test(v[--i]))n--;if(e.inputType?.startsWith('delete')&&v[i-1]==='.')i--;if(document.activeElement===q)q.setSelectionRange(i,i)},true);
 // ---- La bienvenida: la primera vez, tres preguntas de a una, la cuenta hecha y el primer gasto con ayuda
 let hv=null,hp=0,hl_ok=false,guiado=false;
@@ -2023,8 +2025,8 @@ function holaVer(d){
   const w=document.createElement('div'),l=window.lugar||{},ini=hp===0&&l.ios&&!l.suelta,ya=window.nube&&!window.nube.estado().mail;w.className='hl '+(d?d>0?'va':'vu':'')+(hp%4?'':' cen');w.innerHTML=HP[hp]();$('hl_c').replaceChildren(w);$('hl_c').scrollTop=0;
   $('hl_b').innerHTML=svg('chevron-left',26);$('hl_b').style.visibility=hp%4?'visible':'hidden';$('hl_x').style.visibility=hp<4?'visible':'hidden';$('hl_p').style.visibility=hp%4?'visible':'hidden';$('hl_p').innerHTML=[1,2,3].map(i=>`<i class="${i<=hp?'si':''}"></i>`).join('');$('hl_p').ariaLabel=`Pregunta ${hp} de 3`;
   $('hl_n').innerHTML=hp===0?(ini?`<p>En el iPhone conviene hacerlo antes de empezar. Son tres toques.</p><div class="ini2"><button type="button" data-hl="seguir">Probar acá primero</button>${ya?'<button type="button" data-cu="entrar">Ya tengo cuenta</button>':''}</div>`:`<p>Son tres preguntas. Tardás un minuto.</p>${ya?'<div class="ini2"><button type="button" data-cu="entrar">Ya tengo cuenta</button></div>':''}`):hp===4?'<div class="ini2"><button type="button" data-hl="inicio">Ir a mi inicio</button></div>':'';
-  holaBoton();hYa();if(hp===2&&hv.ya!==undefined)$('hl_y').checked=hv.ya;if($('hl_a')&&d>0)$('hl_a').focus({preventScroll:true});
-  const g=$('hl_g');if(g&&!calma.matches){const v=+g.dataset.v,t0=performance.now(),paso=t=>{const x=Math.min(1,(t-t0)/800);if(!g.isConnected)return;g.textContent=money(Math.floor(v*(1-(1-x)**3)),'ARS');if(x<1)requestAnimationFrame(paso)};requestAnimationFrame(paso)}
+  holaBoton();hYa();if(hp===2&&hv.ya!==undefined)$('hl_y').checked=hv.ya;if($('hl_a')){cabe($('hl_a'),$('hl_a').value);if(d>0)$('hl_a').focus({preventScroll:true})}
+  const g=$('hl_g');if(g)cabe(g.parentElement,g.textContent);if(g&&!calma.matches){const v=+g.dataset.v,t0=performance.now(),paso=t=>{const x=Math.min(1,(t-t0)/800);if(!g.isConnected)return;g.textContent=money(Math.floor(v*(1-(1-x)**3)),'ARS');if(x<1)requestAnimationFrame(paso)};requestAnimationFrame(paso)}
   if(hp===4&&!(porDia()?.libre<=0))festejo($('hola'))}
 function holaBoton(){const l=window.lugar||{},b=$('hl_s'),lleno=[1,hMonto(hv.plata),hMonto(hv.sueldo),hv.c.length,1][hp];b.className=lleno?'go':'ancho';b.textContent=hp===0?(l.ios&&!l.suelta?'Poner Pesito en mi inicio':'Empezar'):hp===4?'Anotar mi primer gasto':lleno?hp===3?'Listo':'Seguir':'Ahora no'}
 const hErr=(m,e)=>{const p=$('hl_e');p.textContent=m;p.hidden=!m;if(e){e.classList.add('mal');e.focus()}else if(m)p.scrollIntoView({block:'nearest'})};
