@@ -186,6 +186,7 @@ main{position:relative}#menu{position:absolute;left:8px;top:14px;width:44px;heig
 <h3>Pantalla</h3>
 <label class="sw"><span>Ocultar montos<small>Por si alguien está mirando</small></span><input type="checkbox" id="ooc"></label>
 <label class="sw"><span>Dividir gastos<small>Suma la opción al cargar un monto</small></span><input type="checkbox" id="odi"></label>
+<label class="sw"><span>Dólar<small>A cuánto lo tomo para sumar lo que pagás en dólares</small></span><input id="odo" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="Sin poner" aria-label="Pesos por dólar" style="width:112px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;text-align:right"></label>
 <label class="sw"><span>Números cayendo<small>Los 0 y 1 del fondo</small></span><input type="checkbox" id="ofo"></label>
 <h3>Tus datos</h3><button class="op" id="bxls">Exportar a Excel<small>Todo lo cargado hasta este mes</small></button><button class="op" id="bsave">Guardar copia<small>Para pasar tus datos a otro teléfono</small></button><button class="op" id="brest">Restaurar copia<small>Trae los datos de una copia guardada</small></button><p id="bmsg" role="status" class="hint" style="margin-top:8px"></p><input type="file" id="bfile" accept=".json,application/json" hidden></dialog>
 
@@ -339,13 +340,14 @@ function late(){ // impagos de meses anteriores al actual
   return r.sort((a,b)=>a.date<b.date?-1:1);
 }
 const add=l=>l.reduce((s,o)=>(s[o.it.cur==='USD'?'USD':'ARS']+=o.amount,s),{ARS:0,USD:0});
+const ps=(it,a)=>it.cur==='USD'?a*(aj.dolar||0):a; // en pesos, si la persona puso a cuánto toma el dólar
 // Plata disponible: lo que cargaste menos lo pagado y gastado en pesos desde ese día
 let plata=null;
 function gastado(desde){
   let s=0;const T=today();
-  for(const it of items){if(it.cur==='USD')continue;
-    if(it.kind==='g'){if((it.imp?it.date>desde:it.date>=desde)&&it.date<=T)s+=it.amount}
-    else for(const k in it.paid||{})if(it.paid[k]>=desde)if(it.kind!=='i')s+=amountOf(it,k);else if(days(k==='once'?it.date:k+it.date.slice(7),desde)<=5)s-=amountOf(it,k)}
+  for(const it of items){if(it.cur==='USD'&&!aj.dolar)continue;
+    if(it.kind==='g'){if((it.imp?it.date>desde:it.date>=desde)&&it.date<=T)s+=ps(it,it.amount)}
+    else for(const k in it.paid||{})if(it.paid[k]>=desde)if(it.kind!=='i')s+=ps(it,amountOf(it,k));else if(days(k==='once'?it.date:k+it.date.slice(7),desde)<=5)s-=ps(it,amountOf(it,k))}
   return s;
 }
 const tengo=()=>plata&&Math.round((plata.monto-gastado(plata.desde)+plata.base)*100)/100;
@@ -389,10 +391,10 @@ function draw(){
   if(!ready)return;
   const now=idx(today()),l=month(M),old=M===now?late():[],pend=l.filter(o=>!o.paid),done=l.filter(o=>o.paid),nm=MES[M%12];
   const s=add(M<now?l:pend.concat(old)),big=s.ARS||!s.USD;
-  $('sum').textContent=big?money(s.ARS,'ARS'):money(s.USD,'USD');$('usd').textContent=big&&s.USD?'+ '+money(s.USD,'USD'):'';
+  $('sum').textContent=big?money(s.ARS,'ARS'):money(s.USD,'USD');$('usd').textContent=big&&s.USD?`+ ${money(s.USD,'USD')}${aj.dolar?` (${money(s.USD*aj.dolar,'ARS')})`:''}`:'';
   const tg=tengo(),has=tg!==null;$('tengo').hidden=false;$('tsum').textContent=has?money(tg,'ARS'):'Poner monto';$('tsum').classList.toggle('set',!has);
   $('par').style.setProperty('--n',Math.max(6,$('sum').textContent.length,has?$('tsum').textContent.length:0));
-  const q=Math.round((tg-s.ARS)*100)/100;$('left').hidden=!has||M!==now||!s.ARS;$('left').textContent=q<0?`Te faltan ${money(-q,'ARS')} para pagar todo`:`Pagando todo te quedan ${money(q,'ARS')}`;
+  const q=Math.round((tg-s.ARS-s.USD*(aj.dolar||0))*100)/100;$('left').hidden=!has||M!==now||!s.ARS;$('left').textContent=q<0?`Te faltan ${money(-q,'ARS')} para pagar todo`:`Pagando todo te quedan ${money(q,'ARS')}`;
   const pd=M===now?porDia():null;$('dia').hidden=!pd;if(pd){$('dia').className=pd.libre<0?'red':'';const sm=pd.meta&&pd.libre<0&&pd.libre+meta.mes>=0;$('dia').textContent=sm?`Te faltan ${money(-pd.libre,'ARS')} para tu meta`:pd.libre<0?`Te faltan ${money(-pd.libre,'ARS')} hasta ${pd.hasta}`:`Podés gastar ${money(Math.floor(pd.libre/pd.dias),'ARS')} por día`;
     $('left').hidden=false;$('left').textContent=(sm?'Las cuentas las cubrís':pd.libre<0?'Contando lo que vence antes':`Hasta ${pd.hasta}, ya descontado lo que vence antes`)+(pd.meta&&!sm?' y tu meta aparte':'')}
   planCasa();avisar();
@@ -847,7 +849,7 @@ function porDia(){
   const tg=tengo();if(tg===null)return null;
   const T=today(),now=idx(T);let cobro=null;for(let m=now;m<now+3&&!cobro;m++)cobro=ingresos(m).find(o=>!o.paid&&o.date>T&&o.it.cur!=='USD')?.date||null;
   const fin=cobro||ymk(now)+'-'+p2(dim(now)),pend=late();for(let m=now;m<=idx(fin);m++)pend.push(...month(m).filter(o=>!o.paid&&(cobro?o.date<fin:o.date<=fin)));
-  return{libre:Math.round((tg-ars(pend)-(meta?.mes||0))*100)/100,dias:Math.max(1,days(T,fin)+(cobro?0:1)),hasta:cobro?`que cobres el ${corta(fin)}`:`el ${corta(fin)}`,meta:!!meta};
+  return{libre:Math.round((tg-pend.reduce((s,o)=>s+ps(o.it,o.amount),0)-(meta?.mes||0))*100)/100,dias:Math.max(1,days(T,fin)+(cobro?0:1)),hasta:cobro?`que cobres el ${corta(fin)}`:`el ${corta(fin)}`,meta:!!meta};
 }
 // Cuentas que se repiten (o la misma factura de meses distintos) y subieron 3% o más este mes
 function aumentos(){
@@ -1005,7 +1007,7 @@ function verPromos(){
 $('ore').onclick=()=>{$('mdlg').close();bd=today();verPromos();$('bdlg').showModal();$('bdlg').scrollTop=0};
 $('bdias').onclick=e=>{const b=e.target.closest('[data-bd]');if(b){bd=b.dataset.bd;verPromos()}};
 $('bmed').onclick=e=>{const b=e.target.closest('[data-bm]');if(!b)return;const x=b.dataset.bm,m=usa();aj=ajustar({medios:m.includes(x)?m.filter(y=>y!==x):[...m,x]});verPromos();guardarAj()};
-const guardarAj=()=>{if(col)quiet(save('_ajustes',()=>col.doc('_ajustes').set({tema:aj.tema||'oscuro',oculto:!!aj.oculto,dividir:!!aj.dividir,fondo:aj.fondo!==false,horas:aj.horas||null,medios:aj.medios||null})))};
+const guardarAj=()=>{if(col)quiet(save('_ajustes',()=>col.doc('_ajustes').set({tema:aj.tema||'oscuro',oculto:!!aj.oculto,dividir:!!aj.dividir,fondo:aj.fondo!==false,horas:aj.horas||null,dolar:aj.dolar||null,medios:aj.medios||null})))};
 // Horas de trabajo: sueldo mensual dividido las horas del mes (semana x 52 / 12). El aguinaldo y otros cobros sueltos no cuentan
 // ---- Cargar hablando: "cinco lucas en el kiosco"
 const NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintiuna:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,doscientas:200,trescientos:300,trescientas:300,cuatrocientos:400,cuatrocientas:400,quinientos:500,quinientas:500,seiscientos:600,seiscientas:600,setecientos:700,setecientas:700,ochocientos:800,ochocientas:800,novecientos:900,novecientas:900,medio:.5,media:.5};
@@ -1052,8 +1054,8 @@ function viene(){
   const T=today(),now=idx(T),n=35,fin=sumar(T,n),tg=tengo();let h='';
   if(tg===null)h='<p class="hint" style="margin-top:12px">Primero decime cuánta plata tenés hoy y te dibujo cómo sigue.</p><button class="go" id="kt">Poner cuánto tengo</button>';
   else{
-    const ev=late().filter(o=>o.it.cur!=='USD').map(o=>({d:T,a:-o.amount,n:o.it.name}));
-    for(let m=now;m<=idx(fin);m++){for(const o of month(m))if(!o.paid&&o.it.cur!=='USD'&&o.date<=fin)ev.push({d:o.date<T?T:o.date,a:-o.amount,n:o.it.tj?(o.it.tj==='Tarjeta'?'Tarjeta':'Tarjeta '+o.it.tj):o.it.name});for(const o of ingresos(m))if(!o.paid&&o.it.cur!=='USD'&&o.date>=T&&o.date<=fin)ev.push({d:o.date,a:o.amount,n:o.it.name})}
+    const ev=late().filter(o=>o.it.cur!=='USD'||aj.dolar).map(o=>({d:T,a:-ps(o.it,o.amount),n:o.it.name}));
+    for(let m=now;m<=idx(fin);m++){for(const o of month(m))if(!o.paid&&(o.it.cur!=='USD'||aj.dolar)&&o.date<=fin)ev.push({d:o.date<T?T:o.date,a:-ps(o.it,o.amount),n:o.it.tj?(o.it.tj==='Tarjeta'?'Tarjeta':'Tarjeta '+o.it.tj):o.it.name});for(const o of ingresos(m))if(!o.paid&&o.it.cur!=='USD'&&o.date>=T&&o.date<=fin)ev.push({d:o.date,a:o.amount,n:o.it.name})}
     const g=diario(),dd=conDia&&g?g:0,P=[];let s=tg;for(let i=0;i<=n;i++){const d=sumar(T,i);for(const e of ev)if(e.d===d)s+=e.a;if(i)s-=dd;P.push({d,s})}
     const cae=P.find(x=>x.s<0),min=P.reduce((a,b)=>b.s<a.s?b:a),ul=P[n],W=350,H=190,hi=Math.max(tg,...P.map(x=>x.s),1),lo=Math.min(0,min.s),X=i=>4+i*(W-8)/n,Y=v=>24+(H-52)*(hi-v)/(hi-lo),pt=P.map((x,i)=>(i?`H${X(i).toFixed(1)}V`:`M${X(0)} `)+Y(x.s).toFixed(1)).join(''),y0=Y(0);
     const col=cae?'var(--red)':'var(--ok)',im=P.indexOf(cae||min),lx=Math.min(W-44,Math.max(44,X(im)));
@@ -1095,7 +1097,7 @@ function facturas(a,b){ // luz, gas, internet que todavía no llegaron: estima c
   return r;
 }
 function tramo(a,b,plata0,viejas){ // lo que hay que pagar entre dos cobros
-  const l=[],us=[],T=today(),mete=o=>{const n=o.it.tj?(o.it.tj==='Tarjeta'?'Tarjeta':'Tarjeta '+o.it.tj):o.it.name,L=o.it.cur==='USD'?us:l,d=o.date<a?a:o.date,x=L.find(x=>x.n===n&&x.d===d);x?x.a+=o.amount:L.push({n,d,a:o.amount,tj:o.it.tj})};
+  const l=[],us=[],T=today(),mete=o=>{const n=o.it.tj?(o.it.tj==='Tarjeta'?'Tarjeta':'Tarjeta '+o.it.tj):o.it.name,U=o.it.cur==='USD'&&!aj.dolar,L=U?us:l,am=U?o.amount:ps(o.it,o.amount),d=o.date<a?a:o.date,x=L.find(x=>x.n===n&&x.d===d);x?x.a+=am:L.push({n,d,a:am,tj:o.it.tj})};
   if(viejas)late().forEach(mete);
   for(let m=idx(a);m<=idx(b);m++)for(const o of month(m))if(o.it.kind==='v'&&!o.paid&&o.date<b&&(o.date>=a||viejas&&idx(o.date)===idx(T)))mete(o);
   l.push(...facturas(a,b));l.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:y.a-x.a);
@@ -1114,7 +1116,7 @@ function ciclo(){
 }
 function semana(c=ciclo()){ // tope de esta semana: lo que queda, repartido por día; si te pasás, baja el de las que siguen
   if(c.falta)return null;const T=today(),h=c.hoy,ini=[c.ult,plan?.desde||T].sort().pop(),s=sumar(ini,7*Math.floor(days(ini,T)/7)),e=[sumar(s,7),h.b].sort()[0];
-  const gs=items.filter(i=>i.kind==='g'&&i.cur!=='USD'&&i.date>=s&&i.date<=T).reduce((a,i)=>a+i.amount,0),n=Math.max(1,days(s,h.b)),tope=(h.vivir+gs)/n*Math.max(1,days(s,e));
+  const gs=items.filter(i=>i.kind==='g'&&i.date>=s&&i.date<=T).reduce((a,i)=>a+ps(i,i.amount),0),n=Math.max(1,days(s,h.b)),tope=(h.vivir+gs)/n*Math.max(1,days(s,e));
   return{s,e,gs,tope,queda:r2(tope-gs),mal:h.vivir<0,h};
 }
 function planCasa(){ // el renglón de arriba, en la pantalla principal
@@ -1123,7 +1125,7 @@ function planCasa(){ // el renglón de arriba, en la pantalla principal
   $('dia').textContent=w.mal?`Te faltan ${money(-w.h.vivir,'ARS')} hasta que cobres`:w.queda<0?`Te pasaste ${money(Math.round(-w.queda),'ARS')} esta semana`:`Te quedan ${money(Math.floor(w.queda),'ARS')} esta semana`;
   $('left').textContent=w.mal?'Contando lo que vence antes':w.queda<0?'Ya bajé el tope de las que siguen':`De ${money(Math.floor(w.tope),'ARS')}, hasta el ${f}`;
 }
-function trasGasto(a,f,cur){if(!plan||cur==='USD')return'';const w=semana();if(!w||f<w.s||w.mal)return'';const q=w.queda-a;return q<0?`. Te pasaste ${money(Math.round(-q),'ARS')} esta semana`:`. Te quedan ${money(Math.floor(q),'ARS')} esta semana`}
+function trasGasto(a,f,cur){if(!plan||cur==='USD'&&!aj.dolar)return'';if(cur==='USD')a*=aj.dolar;const w=semana();if(!w||f<w.s||w.mal)return'';const q=w.queda-a;return q<0?`. Te pasaste ${money(Math.round(-q),'ARS')} esta semana`:`. Te quedan ${money(Math.floor(q),'ARS')} esta semana`}
 function recortes(){ // rubros que se pueden bajar: lo que sale de la cuenta y lo que va a la tarjeta
   const T=today(),g=items.filter(i=>i.kind==='g'&&i.cur!=='USD'&&i.date<=T&&days(i.date,T)<60),N=Math.max(30,g.length?Math.max(...g.map(i=>days(i.date,T)))+1:0),t=items.filter(i=>i.tj&&!i.n&&!i.prov&&i.cur!=='USD'&&i.date>sumar(T,-45)),um=t.map(i=>i.date).sort().pop(),r={};
   for(const i of g)(r[i.cat]??={e:0,t:0}).e+=i.amount/N*30;for(const i of t)if(i.date===um)(r[i.cat]??={e:0,t:0}).t+=i.amount;
@@ -1139,7 +1141,7 @@ function verPlan(){
     else if(ok)h+=`<div class="pla"><strong class="${w.queda<0?'su':''}">${w.queda<0?`Te pasaste ${$$(-w.queda)} esta semana`:`Esta semana te quedan ${$$(Math.floor(w.queda))}`}</strong><span>Gastaste ${$$(w.gs)} de ${$$(w.tope)}.</span><div class="bar"><i style="width:${Math.min(100,Math.max(0,w.gs/w.tope*100))}%;background:${w.queda<0?'var(--red)':'var(--ok)'}"></i></div></div>`;
     if(c.sin.length&&!fut)h+=`<p class="hint" style="margin-top:8px">Cuento tu ${esc(c.sin[0].it.name.toLowerCase())} como cobrado. Marcalo en la lista cuando entre.</p>`;
     h+=plan?'':'<button class="go" id="pls" style="margin-top:14px">Empezar este plan</button><p class="hint" style="margin-top:8px">Vas a ver arriba de todo cuánto te queda por semana. Si te pasás, te aviso y bajo el tope de las que siguen.</p>';
-    h+=`<h3>La cuenta</h3>${ln(fut?'Lo que cobrás':'Lo que tenés',$$(t.plata0))}${ln('Lo que hay que pagar','-'+$$(t.pagar))}${t.aho?ln('Tu meta de ahorro','-'+$$(t.aho)):''}${ln('<b>Para vivir</b>',$$(t.vivir),ok?'ba':'su')}${t.us?`<p class="hint">Aparte, ${money(t.us,'USD')} de tarjeta.</p>`:''}`;
+    h+=`<h3>La cuenta</h3>${ln(fut?'Lo que cobrás':'Lo que tenés',$$(t.plata0))}${ln('Lo que hay que pagar','-'+$$(t.pagar))}${t.aho?ln('Tu meta de ahorro','-'+$$(t.aho)):''}${ln('<b>Para vivir</b>',$$(t.vivir),ok?'ba':'su')}${t.us?`<p class="hint">Aparte, ${money(t.us,'USD')} de tarjeta.</p>`:''}${aj.dolar&&items.some(i=>i.cur==='USD'&&i.date>=t.a)?`<p class="hint">Con el dólar a ${money(aj.dolar,'ARS')}.</p>`:''}`;
     if(t.l.length){h+=`<h3>${fut?`El ${corta(t.a)}, apartá ${$$(t.pagar)}`:`Tené apartados ${$$(t.pagar)}`}</h3><p class="hint">Antes de gastar en otra cosa.</p>`+Object.entries(gr).map(([d,l])=>`<div class="con"><strong>${corta(d)} <span>${$$(l.reduce((s,x)=>s+x.a,0))}</span></strong><span>${l.map(x=>esc(x.n)+(x.e?', estimado':'')).join(' · ')}</span></div>`).join('');
       const tn=ress.find(r=>r.tipo==='tarjeta'&&r.tna);if(tn&&t.l.some(x=>x.tj===tn.marca))h+=`<p class="hint" style="margin-top:10px">Pagá completa la ${esc(tn.marca)}: lo que quede sin pagar genera intereses al ${num(tn.tna)}% anual.</p>`}
     if(ok&&g){const f=g-dd;h+=`<h3>Cuánto hay que bajar</h3>${ln('Venís gastando por día',$$(g))}${ln('El plan te da por día',$$(Math.floor(dd)))}<p class="hint">${f>0?`Son ${$$(f*t.dias)} menos hasta el ${corta(sumar(t.b,-1))}. No cuenta transferencias.`:'Vas bien: gastás menos que eso. No cuenta transferencias.'}</p>`}
@@ -1239,9 +1241,9 @@ $('emos').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('emos').
 $('clist').onclick=e=>{const b=e.target.closest('[data-cd]');if(!b)return;const l=JSON.parse(propias),k=b.dataset.cd,era=l[k];delete l[k];guardarCats(l).then(()=>{verCats();toast('Categoría quitada',()=>{const n=JSON.parse(propias);n[k]=era;guardarCats(n).then(verCats)})}).catch(()=>{})};
 $('cform').onsubmit=e=>{e.preventDefault();const n=limpio($('cn').value.trim()),em=[...(window.Intl?.Segmenter?new Intl.Segmenter('es').segment(limpio($('ce').value.trim())):limpio($('ce').value.trim()))].map(x=>x.segment??x)[0]||'',er=!n?'Falta el nombre.':!em?'Elegí un emoji.':Object.values(CATS).some(c=>plain(c[0])===plain(n))?'Ya hay una categoría con ese nombre.':'';
   $('cerr').textContent=er;$('cerr').hidden=!er;if(er)return;const l=JSON.parse(propias);l['p_'+Date.now().toString(36)]={n,e:em,c:COL[Object.keys(l).length%COL.length]};guardarCats(l).then(()=>{verCats();$('cform').reset();$('emos').querySelectorAll('button').forEach(b=>b.ariaPressed='false');toast(`${n} agregada`)}).catch(()=>{})};
-$('menu').onclick=()=>{const np=usa().length?promos(today()).length:0;$('ores').textContent=np?`Hoy tenés ${np} con lo que usás`:'Qué te devuelven hoy tus tarjetas';document.querySelector(`[name=tema][value=${document.documentElement.dataset.tema}]`).checked=true;$('ooc').checked=!!aj.oculto;$('odi').checked=!!aj.dividir;$('ofo').checked=aj.fondo!==false;$('mdlg').showModal()};
+$('menu').onclick=()=>{const np=usa().length?promos(today()).length:0;$('ores').textContent=np?`Hoy tenés ${np} con lo que usás`:'Qué te devuelven hoy tus tarjetas';document.querySelector(`[name=tema][value=${document.documentElement.dataset.tema}]`).checked=true;$('ooc').checked=!!aj.oculto;$('odi').checked=!!aj.dividir;$('odo').value=aj.dolar?num(aj.dolar,2):'';$('ofo').checked=aj.fondo!==false;$('mdlg').showModal()};
 $('mclose').onclick=()=>$('mdlg').close();$('mdlg').onclick=e=>{if(e.target===$('mdlg')&&e.clientX>$('mdlg').getBoundingClientRect().right)$('mdlg').close()};
-$('mdlg').onchange=e=>{const i=e.target;if(i.type==='file')return;aj=ajustar(i.name==='tema'?{tema:i.value}:i.id==='ooc'?{oculto:i.checked}:i.id==='odi'?{dividir:i.checked}:{fondo:i.checked});draw();guardarAj()};
+$('mdlg').onchange=e=>{const i=e.target;if(i.type==='file')return;aj=ajustar(i.name==='tema'?{tema:i.value}:i.id==='ooc'?{oculto:i.checked}:i.id==='odi'?{dividir:i.checked}:i.id==='odo'?{dolar:(d=>d>0&&d<1e6?d:null)(parse(i.value))}:{fondo:i.checked});draw();guardarAj()};
 // Todo lo cargado hasta este mes, para la planilla
 window.movimientos=()=>{const l=[],fin=idx(today());if(items.length)for(let m=Math.min(...items.map(i=>idx(i.date)));m<=fin;m++)for(const o of month(m).concat(ingresos(m)))l.push({Fecha:o.date,Nombre:o.it.name,'Categoría':o.it.kind==='i'?'Ingreso':(CATS[o.it.cat]||CATS.otr)[0].replace('Suscrip.','Suscripciones'),Empresa:o.it.emp||'',Tipo:{g:'Gasto',i:'Ingreso'}[o.it.kind]||'Vencimiento',Cuota:o.q.replace('Cuota ',''),Moneda:o.it.cur==='USD'?'Dólares':'Pesos',Monto:o.amount,Estado:o.it.kind==='i'?(o.paid?'Cobrado':'Por cobrar'):o.paid?'Pagado':'Pendiente'});return l};
 $('tengo').onclick=()=>{const v=tengo();$('tform').reset();$('terr').hidden=true;$('ta').value=v===null?'':Math.max(0,v).toLocaleString('es-AR',{maximumFractionDigits:2});$('tdlg').showModal();$('ta').focus();$('ta').select()};
