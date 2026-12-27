@@ -106,6 +106,7 @@ dialog::backdrop{background:#0007}
 .pro{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.pro>b{flex:none;width:62px;font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.15}.pro strong{display:block;font-weight:600}.pro span{display:block;color:var(--mut);font-size:15px}.pro small{display:block;color:var(--mut);font-size:13px;margin-top:4px}.pro a{color:inherit}
 .tj summary{list-style:none;cursor:pointer}.tj summary::-webkit-details-marker{display:none}.tjs{display:flex;align-items:center;gap:14px;flex:1;min-width:0}.tj>div{margin-left:14px;padding-left:14px;border-left:2px solid var(--line)}
 .k3{grid-template-columns:repeat(3,1fr)}
+#vpl{margin-top:8px;min-height:44px;padding:0 18px;border-radius:22px;background:var(--pill);font-weight:600;font-size:15px}.pla{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--pill)}.pla strong{display:block}.pla>span{color:var(--mut);font-size:15px}.pla .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}.pla .bar i{display:block;height:100%}
 #dia{margin:8px 0 0;font-size:19px;font-weight:600}#dia.red{color:var(--red)}#left{color:var(--mut);font-weight:400!important;font-size:15px}
 #aviso{display:flex;align-items:center;gap:4px;background:var(--pill);border-radius:16px;padding:4px 4px 4px 16px;margin:-26px 0 34px}#aviso>button:first-child{flex:1;text-align:left;padding:8px 0;font-size:15px}#aviso b{font-weight:600}
 #fab #add,#fab #imp{background:var(--page);color:var(--ink);border:1px solid var(--line)}#fab #imp{width:54px;padding:0;display:grid;place-items:center;flex:none}#fab button{white-space:nowrap}@media(max-width:350px){#fab button{padding:0 16px}}
@@ -122,6 +123,7 @@ dialog::backdrop{background:#0007}
 .go{width:100%;height:52px;border-radius:26px;background:var(--ink);color:var(--bg);font-weight:600}
 .del{width:100%;height:46px;color:var(--red);font-weight:500;margin-top:4px}
 #err{color:var(--red);font-size:15px;margin:0 0 8px}.hint{font-size:14px;color:var(--mut);margin:0 0 12px}
+#toast span,#toast div{min-width:0}#toast button{flex:none;white-space:nowrap}#toast{max-width:calc(100vw - 32px);box-sizing:border-box}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;padding:4px 18px;min-height:48px;display:flex;align-items:center;gap:16px;z-index:30;width:max-content;max-width:calc(100% - 32px);font-size:15px}
 #toast button{font-weight:700;text-decoration:underline;height:44px}
 [hidden]{display:none!important}
@@ -146,7 +148,7 @@ main{position:relative}#menu{position:absolute;left:8px;top:14px;width:44px;heig
 <h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="34 -728 2763 956" role="img" aria-label="Pesito"><path fill="currentColor" d="M303 1Q254 1 217 -18Q179 -37 154 -70Q128 -104 115 -148Q102 -192 103 -243Q104 -293 117 -337Q130 -382 156 -416Q181 -449 218 -469Q255 -488 303 -488Q349 -488 390 -468Q430 -449 462 -414Q494 -380 513 -335Q531 -290 531 -240Q531 -189 513 -145Q494 -101 463 -68Q431 -35 390 -17Q349 1 303 1ZM108 214Q76 214 61 205Q46 195 43 180Q40 165 40 147V-419Q40 -437 43 -453Q46 -468 60 -478Q75 -487 107 -487Q136 -487 153 -479Q170 -471 177 -452V146Q178 164 174 180Q170 195 156 205Q141 214 108 214ZM285 -128Q315 -128 340 -143Q364 -157 379 -183Q393 -209 393 -240Q393 -273 379 -298Q365 -323 340 -337Q316 -352 285 -352Q255 -352 231 -337Q206 -322 192 -297Q178 -272 178 -240Q178 -209 192 -183Q207 -157 231 -143Q255 -128 285 -128ZM851 18Q783 18 734 -5Q684 -27 652 -64Q620 -101 604 -147Q587 -193 587 -240Q587 -314 621 -371Q655 -428 714 -461Q774 -494 851 -494Q907 -494 949 -476Q991 -458 1019 -430Q1046 -401 1060 -367Q1074 -334 1074 -303Q1074 -249 1048 -223Q1022 -197 982 -197H733Q735 -168 753 -148Q771 -127 799 -115Q827 -104 856 -104Q881 -104 899 -107Q918 -109 931 -114Q945 -118 956 -123Q966 -127 975 -131Q984 -135 992 -136Q1005 -136 1017 -128Q1029 -120 1038 -103Q1044 -92 1047 -83Q1050 -73 1050 -64Q1050 -42 1025 -23Q1001 -5 957 6Q912 18 851 18ZM733 -275H910Q926 -275 935 -281Q943 -286 943 -303Q943 -323 931 -338Q919 -354 898 -363Q877 -371 850 -371Q817 -371 790 -358Q763 -345 749 -323Q734 -301 733 -275ZM1326 17Q1300 17 1270 11Q1239 5 1210 -6Q1182 -17 1162 -32Q1142 -47 1138 -67Q1135 -77 1137 -87Q1139 -98 1145 -110Q1151 -121 1162 -134Q1170 -145 1180 -147Q1189 -150 1203 -144Q1218 -141 1234 -133Q1250 -125 1267 -117Q1283 -108 1301 -102Q1319 -96 1337 -96Q1369 -96 1387 -107Q1405 -117 1405 -135Q1405 -147 1398 -155Q1392 -163 1380 -169Q1368 -175 1353 -179Q1338 -184 1320 -189Q1303 -193 1284 -199Q1260 -206 1236 -216Q1212 -227 1193 -244Q1174 -260 1162 -285Q1151 -310 1151 -347Q1151 -394 1173 -427Q1195 -459 1238 -477Q1281 -494 1342 -494Q1361 -494 1379 -491Q1397 -489 1415 -484Q1432 -479 1449 -471Q1466 -464 1482 -454Q1510 -440 1511 -418Q1512 -396 1495 -373Q1484 -357 1473 -350Q1461 -343 1449 -347Q1433 -353 1414 -362Q1396 -371 1376 -379Q1356 -386 1335 -386Q1317 -386 1303 -381Q1290 -377 1283 -367Q1276 -358 1276 -347Q1276 -333 1284 -325Q1292 -317 1305 -312Q1318 -306 1335 -302Q1352 -298 1372 -294Q1399 -289 1428 -280Q1457 -271 1481 -255Q1505 -239 1519 -212Q1534 -185 1534 -142Q1534 -66 1480 -25Q1425 17 1326 17ZM1688 10Q1655 10 1640 0Q1626 -10 1623 -26Q1619 -42 1619 -60V-418Q1619 -436 1623 -452Q1626 -468 1641 -477Q1656 -487 1689 -487Q1722 -487 1736 -477Q1750 -467 1754 -451Q1757 -435 1757 -416V-59Q1757 -41 1754 -25Q1750 -9 1736 0Q1721 10 1688 10ZM1688 -569Q1654 -569 1638 -579Q1623 -589 1620 -606Q1616 -623 1616 -642Q1616 -662 1620 -678Q1624 -694 1639 -704Q1655 -714 1689 -714Q1723 -714 1738 -703Q1753 -693 1756 -677Q1760 -660 1760 -640Q1760 -622 1756 -605Q1753 -588 1738 -579Q1723 -569 1688 -569ZM2110 10Q2060 10 2024 -1Q1987 -12 1964 -34Q1941 -56 1930 -91Q1919 -125 1919 -173V-586Q1919 -605 1923 -620Q1926 -635 1941 -645Q1955 -654 1988 -654Q2020 -654 2035 -644Q2050 -634 2053 -619Q2057 -603 2057 -585V-178Q2057 -160 2060 -149Q2063 -138 2069 -132Q2075 -126 2085 -124Q2095 -122 2110 -122Q2131 -122 2147 -118Q2162 -115 2171 -102Q2179 -88 2179 -59Q2179 -26 2169 -11Q2159 3 2143 7Q2127 10 2110 10ZM1884 -479 1991 -478 2129 -482Q2148 -482 2163 -479Q2179 -475 2189 -461Q2198 -446 2198 -413Q2198 -382 2189 -367Q2179 -353 2164 -348Q2148 -344 2129 -344L1998 -347L1881 -346Q1853 -348 1842 -363Q1832 -378 1832 -414Q1832 -447 1845 -463Q1857 -479 1884 -479Z"/><g transform="translate(2520 -240) scale(2.71)"><circle r="91" fill="#FFC93C" stroke="currentColor" stroke-width="18"/><g transform="scale(.9)"><g fill="none" stroke="#4A2C0A" stroke-width="13" stroke-linecap="round"><path d="M-32 16Q0 46 32 16"/></g><circle cx="-31" cy="-18" r="11.5" fill="#4A2C0A"/><circle cx="31" cy="-18" r="11.5" fill="#4A2C0A"/></g></g></svg></h1>
 <p id="note" role="status" hidden></p>
 <div class="left">
-<div class="total"><div class="par" id="par"><button id="tengo" hidden><span class="lb">Tengo</span><span class="big" id="tsum"></span></button><div aria-live="polite"><div id="lab" class="lb">Cargando tus datos</div><div id="sum" class="big">…</div><div id="usd"></div></div></div><p id="dia" hidden></p><p id="left" hidden></p><div id="out"></div></div>
+<div class="total"><div class="par" id="par"><button id="tengo" hidden><span class="lb">Tengo</span><span class="big" id="tsum"></span></button><div aria-live="polite"><div id="lab" class="lb">Cargando tus datos</div><div id="sum" class="big">…</div><div id="usd"></div></div></div><p id="dia" hidden></p><p id="left" hidden></p><button id="vpl" hidden>Ver mi plan</button><div id="out"></div></div>
 <div id="aviso" role="status" hidden><button></button><button class="nav" aria-label="Descartar aviso">✕</button></div>
 <button id="mail" hidden></button>
 <div class="cal" id="cal"><div id="base"></div><div class="rings" id="rings"></div></div>
@@ -177,7 +179,7 @@ main{position:relative}#menu{position:absolute;left:8px;top:14px;width:44px;heig
 </form></dialog>
 
 <dialog id="mdlg" aria-labelledby="mt"><div class="dh"><h2 id="mt">Opciones</h2><button type="button" class="nav" id="mclose" aria-label="Cerrar">✕</button></div>
-<div style="margin-top:14px"><button class="op" id="oan">Análisis<small>Tablas mes por mes, aumentos y consejos</small></button><button class="op" id="okv">Lo que viene<small>Tu plata día por día, y si te quedás corto</small></button><button class="op" id="oin">Tu inflación<small>Tus cuentas contra el índice oficial</small></button><button class="op" id="opu">¿Me lo puedo comprar?<small>Horas de tu trabajo, contado o cuotas</small></button><button class="op" id="oci">Cierre del mes<small>Tres datos y una idea para el que viene</small></button><button class="op" id="ore">Reintegros<small id="ores">Qué te devuelven hoy tus tarjetas</small></button><button class="op" id="ors">Resúmenes<small id="orss">Tus PDF y a dónde se fue la plata</small></button><button class="op" id="oyr">Tu año<small>Para mirar y compartir, sin montos</small></button><button class="op" id="ome">Meta de ahorro<small id="omes">Cuánto querés guardar por mes</small></button><button class="op" id="oca">Categorías<small>Agregá las tuyas con un emoji</small></button></div>
+<div style="margin-top:14px"><button class="op" id="opl">Mi plan<small>Cuánto gastar por semana para llegar</small></button><button class="op" id="oan">Análisis<small>Tablas mes por mes, aumentos y consejos</small></button><button class="op" id="okv">Lo que viene<small>Tu plata día por día, y si te quedás corto</small></button><button class="op" id="oin">Tu inflación<small>Tus cuentas contra el índice oficial</small></button><button class="op" id="opu">¿Me lo puedo comprar?<small>Horas de tu trabajo, contado o cuotas</small></button><button class="op" id="oci">Cierre del mes<small>Tres datos y una idea para el que viene</small></button><button class="op" id="ore">Reintegros<small id="ores">Qué te devuelven hoy tus tarjetas</small></button><button class="op" id="ors">Resúmenes<small id="orss">Tus PDF y a dónde se fue la plata</small></button><button class="op" id="oyr">Tu año<small>Para mirar y compartir, sin montos</small></button><button class="op" id="ome">Meta de ahorro<small id="omes">Cuánto querés guardar por mes</small></button><button class="op" id="oca">Categorías<small>Agregá las tuyas con un emoji</small></button></div>
 <h3 id="mcol">Color</h3><div class="seg tres" role="radiogroup" aria-labelledby="mcol"><label><input type="radio" name="tema" value="oscuro">Oscuro</label><label><input type="radio" name="tema" value="claro">Claro</label><label><input type="radio" name="tema" value="auto">Celular</label></div>
 <h3>Pantalla</h3>
 <label class="sw"><span>Ocultar montos<small>Por si alguien está mirando</small></span><input type="checkbox" id="ooc"></label>
@@ -199,6 +201,8 @@ main{position:relative}#menu{position:absolute;left:8px;top:14px;width:44px;heig
 <label class="f">Horas que trabajás por semana<input id="ph" inputmode="decimal" maxlength="4" autocomplete="off" placeholder="40"></label><div id="pres" aria-live="polite"></div></dialog>
 
 <dialog id="xdlg" aria-labelledby="xdlgt"><div class="dh"><h2 id="xdlgt">Cierre del mes</h2><button type="button" class="nav" data-x aria-label="Cerrar">✕</button></div><div id="xb"></div></dialog>
+
+<dialog id="jdlg" class="full" aria-labelledby="jdlgt"><div class="dh"><h2 id="jdlgt">Mi plan</h2><button type="button" class="nav" data-x aria-label="Cerrar">✕</button></div><div id="jb"></div></dialog>
 
 <dialog id="kdlg" class="full" aria-labelledby="kdlgt"><div class="dh"><h2 id="kdlgt">Lo que viene</h2><button type="button" class="nav" data-x aria-label="Cerrar">✕</button></div><div id="kb"></div></dialog>
 
@@ -354,7 +358,7 @@ function draw(){
   const q=Math.round((tg-s.ARS)*100)/100;$('left').hidden=!has||M!==now||!s.ARS;$('left').textContent=q<0?`Te faltan ${money(-q,'ARS')} para pagar todo`:`Pagando todo te quedan ${money(q,'ARS')}`;
   const pd=M===now?porDia():null;$('dia').hidden=!pd;if(pd){$('dia').className=pd.libre<0?'red':'';const sm=pd.meta&&pd.libre<0&&pd.libre+meta.mes>=0;$('dia').textContent=sm?`Te faltan ${money(-pd.libre,'ARS')} para tu meta`:pd.libre<0?`Te faltan ${money(-pd.libre,'ARS')} hasta ${pd.hasta}`:`Podés gastar ${money(Math.floor(pd.libre/pd.dias),'ARS')} por día`;
     $('left').hidden=false;$('left').textContent=(sm?'Las cuentas las cubrís':pd.libre<0?'Contando lo que vence antes':`Hasta ${pd.hasta}, ya descontado lo que vence antes`)+(pd.meta&&!sm?' y tu meta aparte':'')}
-  avisar();
+  planCasa();avisar();
   $('lab').textContent=M<now?`Total de ${nm}`:M>now?`A pagar en ${nm}`:l.length&&!pend.length&&!old.length?`Todo pagado en ${nm}`:'Falta pagar este mes';
   $('out').textContent=M===now&&done.length?`Ya pagaste ${both(add(done))}`:M<now&&pend.length?`Quedó sin pagar ${both(add(pend))}`:'';
   const so=$('sort').value,ord=a=>so==='f'?a:[...a].sort((x,y)=>so==='m'?(y.it.cur==='USD')-(x.it.cur==='USD')||y.amount-x.amount:x.it.name.localeCompare(y.it.name,'es'));
@@ -1044,6 +1048,76 @@ function inflacion(){
   $('qb').innerHTML=h;$('qdlg').showModal();$('qdlg').scrollTop=0;
 }
 $('oin').onclick=()=>{$('mdlg').close();inflacion()};
+// ---- Mi plan: de cobro a cobro, con un tope por semana que se corrige solo
+let plan=null,corte=new Set();
+const r2=x=>Math.round(x*100)/100;
+function facturas(a,b){ // luz, gas, internet que todavía no llegaron: estima con la última
+  const u={},r=[],T=today();
+  for(const i of items)if(i.kind==='v'&&i.cat==='serv'&&!i.rep&&!i.n&&!i.tj&&i.cur!=='USD'&&i.date<=sumar(T,35)&&days(i.date,T)<62){const k=plain(i.name);if(!u[k]||u[k].date<i.date)u[k]=i}
+  for(const k in u)for(let m=idx(a);m<=idx(b);m++){if(m<=idx(u[k].date)||items.some(i=>plain(i.name)===k&&idx(i.date)===m))continue;const d=ymk(m)+'-'+p2(Math.min(+u[k].date.slice(8),dim(m)));if(d>=a&&d<b)r.push({n:u[k].name,d,a:u[k].amount,e:1})}
+  return r;
+}
+function tramo(a,b,plata0,viejas){ // lo que hay que pagar entre dos cobros
+  const l=[],us=[],T=today(),mete=o=>{const n=o.it.tj?(o.it.tj==='Tarjeta'?'Tarjeta':'Tarjeta '+o.it.tj):o.it.name,L=o.it.cur==='USD'?us:l,d=o.date<a?a:o.date,x=L.find(x=>x.n===n&&x.d===d);x?x.a+=o.amount:L.push({n,d,a:o.amount,tj:o.it.tj})};
+  if(viejas)late().forEach(mete);
+  for(let m=idx(a);m<=idx(b);m++)for(const o of month(m))if(o.it.kind==='v'&&!o.paid&&o.date<b&&(o.date>=a||viejas&&idx(o.date)===idx(T)))mete(o);
+  l.push(...facturas(a,b));l.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:y.a-x.a);
+  const pagar=r2(l.reduce((s,x)=>s+x.a,0)),dias=Math.max(1,days(a,b)),aho=meta?.mes||0;
+  return{a,b,l,us:us.reduce((s,x)=>s+x.a,0),plata0,pagar,aho,dias,vivir:r2(plata0-pagar-aho)};
+}
+function ciclo(){
+  const T=today(),now=idx(T),tg=tengo(),I=[];
+  for(let m=now-1;m<=now+6;m++)for(const o of ingresos(m))if(o.it.cur!=='USD')I.push(o);
+  const f=I.filter(o=>o.date>T&&!o.paid);if(!f.length)return{falta:'cobro'};if(tg===null)return{falta:'tengo'};
+  const pr=f.reduce((x,o)=>(o.it.rep>0)-(x.it.rep>0)||o.amount-x.amount>0?((o.it.rep>0)>=(x.it.rep>0)?o:x):x).it,C=f.filter(o=>o.it.id===pr.id).sort((x,y)=>x.date<y.date?-1:1);
+  const otros=(a,b)=>f.filter(o=>o.it.id!==pr.id&&o.date>=a&&o.date<b).reduce((s,o)=>s+o.amount,0),sin=I.filter(o=>!o.paid&&o.date<=T&&days(o.date,T)<=15),ult=I.filter(o=>o.it.id===pr.id&&o.date<=T).map(o=>o.date).sort().pop()||'';
+  const hoy=tramo(T,C[0].date,tg+sin.reduce((s,o)=>s+o.amount,0)+otros(T,C[0].date),true),S=[];
+  for(let i=0;i<C.length-1&&S.length<4;i++)S.push(tramo(C[i].date,C[i+1].date,C[i].amount+otros(C[i].date,C[i+1].date)+(i?0:Math.min(0,hoy.vivir))));
+  return{hoy,S,sin,ult,foco:S.length&&hoy.dias<=10&&!(ult&&days(ult,T)<10)?S[0]:hoy};
+}
+function semana(c=ciclo()){ // tope de esta semana: lo que queda, repartido por día; si te pasás, baja el de las que siguen
+  if(c.falta)return null;const T=today(),h=c.hoy,ini=[c.ult,plan?.desde||T].sort().pop(),s=sumar(ini,7*Math.floor(days(ini,T)/7)),e=[sumar(s,7),h.b].sort()[0];
+  const gs=items.filter(i=>i.kind==='g'&&i.cur!=='USD'&&i.date>=s&&i.date<=T).reduce((a,i)=>a+i.amount,0),n=Math.max(1,days(s,h.b)),tope=(h.vivir+gs)/n*Math.max(1,days(s,e));
+  return{s,e,gs,tope,queda:r2(tope-gs),mal:h.vivir<0,h};
+}
+function planCasa(){ // el renglón de arriba, en la pantalla principal
+  $('vpl').hidden=true;if(!plan||M!==idx(today()))return;const w=semana();if(!w)return;const f=corta(sumar(w.e,-1));
+  $('vpl').hidden=$('dia').hidden=$('left').hidden=false;$('dia').className=w.mal||w.queda<0?'red':'';
+  $('dia').textContent=w.mal?`Te faltan ${money(-w.h.vivir,'ARS')} hasta que cobres`:w.queda<0?`Te pasaste ${money(Math.round(-w.queda),'ARS')} esta semana`:`Te quedan ${money(Math.floor(w.queda),'ARS')} esta semana`;
+  $('left').textContent=w.mal?'Contando lo que vence antes':w.queda<0?'Ya bajé el tope de las que siguen':`De ${money(Math.floor(w.tope),'ARS')}, hasta el ${f}`;
+}
+function trasGasto(a,f,cur){if(!plan||cur==='USD')return'';const w=semana();if(!w||f<w.s||w.mal)return'';const q=w.queda-a;return q<0?`. Te pasaste ${money(Math.round(-q),'ARS')} esta semana`:`. Te quedan ${money(Math.floor(q),'ARS')} esta semana`}
+function recortes(){ // rubros que se pueden bajar: lo que sale de la cuenta y lo que va a la tarjeta
+  const T=today(),g=items.filter(i=>i.kind==='g'&&i.cur!=='USD'&&i.date<=T&&days(i.date,T)<60),N=Math.max(30,g.length?Math.max(...g.map(i=>days(i.date,T)))+1:0),t=items.filter(i=>i.tj&&!i.n&&!i.prov&&i.cur!=='USD'&&i.date>sumar(T,-45)),um=t.map(i=>i.date).sort().pop(),r={};
+  for(const i of g)(r[i.cat]??={e:0,t:0}).e+=i.amount/N*30;for(const i of t)if(i.date===um)(r[i.cat]??={e:0,t:0}).t+=i.amount;
+  return['del','hor','com','oci','sus','rop'].filter(k=>CATS[k]&&r[k]&&r[k].e+r[k].t>5000).map(k=>({k,...r[k]})).sort((a,b)=>b.e+b.t-a.e-a.t).slice(0,4);
+}
+function verPlan(){
+  const c=ciclo(),$$=x=>money(Math.round(x),'ARS'),ln=(a,b,k='')=>`<div class="cat" style="margin:10px 0"><span>${a}</span><span class="amt ${k}">${b}</span></div>`;let h='';
+  if(c.falta){h=`<p class="prob" style="font-size:30px;margin:14px 0 2px">Me falta un dato</p><p class="hint">${c.falta==='cobro'?'Cargá tu sueldo como un ingreso que se repite todos los meses. Con eso armo el plan de cobro a cobro.':'Decime cuánta plata tenés hoy, sumando cuentas y efectivo.'}</p><button class="go" id="plf">${c.falta==='cobro'?'Cargar mi sueldo':'Poner cuánto tengo'}</button>`}
+  else{
+    const t=c.foco,fut=t!==c.hoy,ok=t.vivir>0,dd=t.vivir/t.dias,g=diario(),R=recortes(),w=semana(c),gr={};t.l.forEach(x=>(gr[x.d]??=[]).push(x));
+    h=`<p class="prob" style="font-size:32px;margin:14px 0 2px;color:${ok?'var(--ink)':'var(--red)'}">${ok?`${$$(Math.floor(dd*Math.min(7,t.dias)/100)*100)} por semana`:`Te faltan ${$$(-t.vivir)}`}</p><p class="hint">${ok?'Es lo que podés gastar':'Para cubrir todo'} del ${corta(t.a)} al ${corta(sumar(t.b,-1))}, de cobro a cobro.</p>`;
+    if(fut)h+=`<div class="pla"><strong>${c.hoy.vivir>=0?`Hasta que cobres: ${$$(Math.floor(c.hoy.vivir/c.hoy.dias))} por día`:`Hasta que cobres te faltan ${$$(-c.hoy.vivir)}`}</strong><span>Son ${c.hoy.dias} ${c.hoy.dias===1?'día':'días'}, hasta el ${corta(sumar(c.hoy.b,-1))}.</span></div>`;
+    else if(ok)h+=`<div class="pla"><strong class="${w.queda<0?'su':''}">${w.queda<0?`Te pasaste ${$$(-w.queda)} esta semana`:`Esta semana te quedan ${$$(Math.floor(w.queda))}`}</strong><span>Gastaste ${$$(w.gs)} de ${$$(w.tope)}.</span><div class="bar"><i style="width:${Math.min(100,Math.max(0,w.gs/w.tope*100))}%;background:${w.queda<0?'var(--red)':'var(--ok)'}"></i></div></div>`;
+    if(c.sin.length&&!fut)h+=`<p class="hint" style="margin-top:8px">Cuento tu ${esc(c.sin[0].it.name.toLowerCase())} como cobrado. Marcalo en la lista cuando entre.</p>`;
+    h+=plan?'':'<button class="go" id="pls" style="margin-top:14px">Empezar este plan</button><p class="hint" style="margin-top:8px">Vas a ver arriba de todo cuánto te queda por semana. Si te pasás, te aviso y bajo el tope de las que siguen.</p>';
+    h+=`<h3>La cuenta</h3>${ln(fut?'Lo que cobrás':'Lo que tenés',$$(t.plata0))}${ln('Lo que hay que pagar','-'+$$(t.pagar))}${t.aho?ln('Tu meta de ahorro','-'+$$(t.aho)):''}${ln('<b>Para vivir</b>',$$(t.vivir),ok?'ba':'su')}${t.us?`<p class="hint">Aparte, ${money(t.us,'USD')} de tarjeta.</p>`:''}`;
+    if(t.l.length){h+=`<h3>${fut?`El ${corta(t.a)}, apartá ${$$(t.pagar)}`:`Tené apartados ${$$(t.pagar)}`}</h3><p class="hint">Antes de gastar en otra cosa.</p>`+Object.entries(gr).map(([d,l])=>`<div class="con"><strong>${corta(d)} <span>${$$(l.reduce((s,x)=>s+x.a,0))}</span></strong><span>${l.map(x=>esc(x.n)+(x.e?', estimado':'')).join(' · ')}</span></div>`).join('');
+      const tn=ress.find(r=>r.tipo==='tarjeta'&&r.tna);if(tn&&t.l.some(x=>x.tj===tn.marca))h+=`<p class="hint" style="margin-top:10px">Pagá completa la ${esc(tn.marca)}: lo que quede sin pagar genera intereses al ${num(tn.tna)}% anual.</p>`}
+    if(ok&&g){const f=g-dd;h+=`<h3>Cuánto hay que bajar</h3>${ln('Venís gastando por día',$$(g))}${ln('El plan te da por día',$$(Math.floor(dd)))}<p class="hint">${f>0?`Son ${$$(f*t.dias)} menos hasta el ${corta(sumar(t.b,-1))}. No cuenta transferencias.`:'Vas bien: gastás menos que eso. No cuenta transferencias.'}</p>`}
+    if(R.length)h+=`<h3>De dónde sacarlo</h3><p class="hint">Marcá lo que estés dispuesto a bajar a la mitad.</p>`+R.map(x=>`<label class="sw"><span>${esc(CATS[x.k][0].replace('Suscrip.','Suscripciones'))}<small>${[x.e>1?$$(x.e)+' por mes de tu cuenta':'',x.t?$$(x.t)+' en la última tarjeta':''].filter(Boolean).join(', ')}</small></span><input type="checkbox" data-co="${x.k}" ${corte.has(x.k)?'checked':''}></label>`).join('')+'<p id="plr" role="status" style="font-weight:600;margin:12px 0 0"></p>';
+    const F=c.S.filter(x=>x!==t||fut),mx=Math.max(1,...F.map(x=>x.vivir));if(F.length>1)h+=`<h3>Cómo sigue</h3><p class="hint">Lo que te queda para vivir de cada cobro, con lo que hoy está cargado.</p>`+F.map(x=>`<div class="cat"><span>${corta(x.a)}</span><span class="amt ${x.vivir<0?'su':''}">${$$(x.vivir)}</span><div><i style="width:${Math.max(0,x.vivir/mx*100)}%;background:var(--ok)"></i></div></div>`).join('')+'<p class="hint">Lo que compres con la tarjeta de acá en adelante lo baja.</p>';
+    if(plan)h+='<button type="button" class="del" id="plx">Dejar el plan</button>';
+  }
+  $('jb').innerHTML=h;if(!$('jdlg').open){$('jdlg').showModal();$('jdlg').scrollTop=0}
+  const res=()=>{if(!$('plr'))return;const l=recortes().filter(x=>corte.has(x.k)),e=l.reduce((s,x)=>s+x.e/2,0),t=l.reduce((s,x)=>s+x.t/2,0);$('plr').textContent=!l.length?'':[e>1?`Te libera ${$$(e)} por mes`:'',t?`${e>1?'y baja':'Baja'} ${$$(t)} el próximo resumen`:''].filter(Boolean).join(' ')+'.'};res();
+  $('jb').onchange=e=>{const k=e.target.dataset?.co;if(k){e.target.checked?corte.add(k):corte.delete(k);res()}};
+  if($('plf'))$('plf').onclick=()=>{$('jdlg').close();c.falta==='cobro'?open_({kind:'i',rep:1}):$('tengo').click()};
+  if($('pls'))$('pls').onclick=()=>{plan={desde:today()};quiet(save('_plan',()=>col.doc('_plan').set(plan)));$('jdlg').close();if(!flipping)M=idx(today());draw();toast('Plan en marcha')};
+  if($('plx'))$('plx').onclick=()=>{plan=null;quiet(save('_plan',()=>col.doc('_plan').set({desde:null})));$('jdlg').close();draw();toast('Dejaste el plan')};
+}
+$('opl').onclick=()=>{$('mdlg').close();verPlan()};$('vpl').onclick=verPlan;
 const media=it=>amountOf(it,'9999-12'),fijos=()=>{const now=idx(today());for(let m=now;m>now-3;m--){const l=ingresos(m).filter(o=>o.it.rep===1&&o.it.cur!=='USD');if(l.length)return l}return[]};
 const sueldo=()=>fijos().reduce((s,o)=>s+(o.it.varia?media(o.it):o.amount),0),extras=()=>fijos().reduce((s,{it})=>{if(!it.varia)return s;const l=cobrados(it).slice(-3);return s+(l.length?l.reduce((a,k)=>a+(it.hx?.[k]||0),0)/l.length:0)},0);
 let vc=null;
@@ -1101,9 +1175,9 @@ $('rap').onclick=()=>{$('ra').value='';$('rn').value=$('rv').value='';dicho=null
 $('rcats').onclick=e=>{const b=e.target.closest('[data-rc]');if(!b||!$('rdlg').open)return;const a=parse($('ra').value);if(!(a>0)){$('rerr').hidden=false;$('ra').focus();return}
   guardarRap(b.dataset.rc,dicho?.cur==='USD'&&!$('ra').value?dicho.a:a,$('rn').value.trim(),dicho?.f||today(),'ARS')};
 function guardarRap(k,a,n,f,cur){if(!$('rdlg').open)return;
-  const name=n||CATS[k][0].replace('Suscrip.','Suscripción'),ref=col.doc();$('rdlg').close();
+  const pt=trasGasto(a,f,cur),name=n||CATS[k][0].replace('Suscrip.','Suscripción'),ref=col.doc();$('rdlg').close();
   quiet(save(ref.id,()=>ref.set({est:false,name,kind:'g',cur,date:f,rep:0,n:null,cat:k,amount:a,paid:{},amts:{},hist:{},end:null,at:Date.now()})));
-  toast(`${name}: ${money(a,cur)}${cur==='ARS'&&horas(a)>=.5?', '+enHoras(a)+' de trabajo':''}`,()=>quiet(save(ref.id,()=>ref.delete())));sel=null;if(!flipping)M=idx(f);draw()}
+  toast(`${name}: ${money(a,cur)}${pt?pt:cur==='ARS'&&horas(a)>=.5?', '+enHoras(a)+' de trabajo':''}`,()=>quiet(save(ref.id,()=>ref.delete())));sel=null;if(!flipping)M=idx(f);draw()}
 $('ra').oninput=()=>$('rerr').hidden=true;
 $('rmas').onclick=()=>{const a=$('ra').value,n=$('rn').value;$('rdlg').close();open_({kind:'g',name:n});$('fa').value=a;sync()};
 $('ting').onclick=()=>{$('tdlg').close();open_({kind:'i',rep:1})};
@@ -1184,6 +1258,7 @@ async function start(h){
     const cs=JSON.stringify(s.docs.find(d=>d.id==='_cats')?.data()?.lista||{});if(cs!==propias){propias=cs;for(const k in CATS)if(k.startsWith('p_'))delete CATS[k];for(const[k,c]of Object.entries(JSON.parse(cs)))CATS[k]=[limpio(c.n),/^#\w{6}$/.test(c.c)?c.c:'#4a4a55',null,limpio(c.e)];pintarCats()}
     const mt=s.docs.find(d=>d.id==='_meta')?.data();meta=mt?.mes>0?mt:null;$('omes').textContent=meta?`${meta.nombre||'Ahorrar'}: ${money(meta.mes,'ARS')} por mes`:'Cuánto querés guardar por mes';
     ress=s.docs.filter(d=>d.id.startsWith('_r_')).map(d=>({id:d.id,...d.data()})).filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.f)).sort((a,b)=>(a.f||'')<(b.f||'')?1:-1);
+    const pn=s.docs.find(d=>d.id==='_plan')?.data();plan=/^\d{4}-\d\d-\d\d$/.test(pn?.desde)?pn:null;
     const pl=s.docs.find(d=>d.id==='_plata')?.data();plata=typeof pl?.monto==='number'&&pl.desde?{base:0,...pl}:null;
     if(!s.metadata.fromCache){clearTimeout(slow);note()}
     if(s.metadata.fromCache&&s.empty&&!ready)return;
