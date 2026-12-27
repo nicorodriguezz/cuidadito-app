@@ -23,7 +23,7 @@ function guia(){
   if($('in_c'))$('in_c').onclick=async()=>{try{await navigator.clipboard.writeText(link()+'?instalar');toast('Link copiado')}catch{if($('in_c'))$('in_c').outerHTML=`<p class="hint" style="font-size:16px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${esc(link())}?instalar</p>`}};
   if(!$('in_dlg').open){$('in_dlg').showModal();$('in_dlg').scrollTop=0}
 }
-$('in_x').onclick=()=>$('in_dlg').close();
+$('in_x').onclick=()=>$('in_dlg').close();window.lugar={suelta,ios,andro};window.guiaInicio=guia;$('in_dlg').addEventListener('close',()=>{window.entrada='';piezas.hola()});
 if(!suelta){$('mcol').closest('.card').insertAdjacentHTML('beforeend','<button class="op" id="cu_ins"><span>Poner Pesito en tu inicio<small>Con su ícono, como cualquier app</small></span></button>');$('cu_ins').onclick=guia}
 
 // ---- Tu cuenta
@@ -39,7 +39,7 @@ function pintar(){
   $('cu_aw').hidden=!est.mail;$('cu_ac').checked=activos;$('cu_hw').hidden=!est.mail||!activos;const h=N.avisos.hora()??9;if(![...$('cu_ah').options].some(o=>+o.value===h))$('cu_ah').insertAdjacentHTML('beforeend',`<option value="${h}">${h}:00</option>`);$('cu_ah').value=h;
   $('cu_as').textContent=activos?'Te llegan aunque la app esté cerrada':'El día antes y el mismo día, aunque la app esté cerrada';
   if(modo==='cuenta'&&$('cu_es'))$('cu_es').innerHTML=`<i class="punto ${c}"></i>${t}`}
-N.alCambiar(e=>{const m=est.mail;est=e;pintar();N.avisos.activos().then(a=>{if(a!==activos){activos=a;pintar()}});if(m!==e.mail||e.vencida)piezas.otra()});
+N.alCambiar(e=>{const m=est.mail;est=e;pintar();N.avisos.activos().then(a=>{if(a!==activos){activos=a;pintar()}});if(m!==e.mail||e.vencida)piezas.otra();if(m!==e.mail)piezas.hola()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!$('t-per').hidden)pintar()},20000);
 
 const ERR={red:'No hay conexión. Probá de nuevo en un rato.',existe:'Ese mail ya tiene cuenta. Entrá con tu clave.',mail:'Revisá el mail, parece mal escrito.',clave:'La clave tiene que tener al menos 8 caracteres.',debil:'Esa clave es muy fácil de adivinar. Probá con otra.',weak_password:'Esa clave es muy fácil de adivinar. Probá con otra.',muchas:'Se crearon muchas cuentas desde esta conexión. Probá en una hora.',invalid_credentials:'Ese mail y esa clave no coinciden. Fijate si están bien escritos.',same_password:'Esa ya era tu clave. Poné una distinta.',otra:'Esa es otra cuenta. Entrá con el mismo mail de antes.',over_request_rate_limit:'Probaste muchas veces. Esperá unos minutos.',lugar:'No hay más espacio en el teléfono.'};
@@ -110,9 +110,10 @@ window.masAlertas=n=>{const r=[],e=N?.estado(),T=new Date(),m=T.getFullYear()+'-
 // Arriba de todo en el Inicio, si hay cosas cargadas y todavía no hay cuenta. Con ✕ se va por una semana
 const sinCuenta=n=>N&&!N.estado().mail&&n>=3;
 window.arriba=n=>{const d=Math.floor(Date.now()/864e5);let v=[];try{v=JSON.parse(localStorage.getItem('pesito-vistos')||'[]')}catch{}
-  return sinCuenta(n)&&!v.some(k=>k.startsWith('nube-ini|')&&d-k.slice(9)<7)?[{k:'nube-ini|'+d,t:'Guardá tus datos en la nube',s:'Hoy están solo en este teléfono. Si lo perdés o borrás la app, se pierden.',b:'Crear mi cuenta',f:()=>abrirCuenta('crear')}]:[]};
+  const r=sinCuenta(n)&&!v.some(k=>k.startsWith('nube-ini|')&&d-k.slice(9)<7)?[{k:'nube-ini|'+d,t:'Guardá tus datos en la nube',s:'Hoy están solo en este teléfono. Si lo perdés o borrás la app, se pierden.',b:'Crear mi cuenta',f:()=>abrirCuenta('crear')}]:[];
+  if(!suelta&&(ios||andro)&&n>=3&&!v.includes('nube-ini|'+d))r.push({k:'inicio-ini',t:'Poné Pesito en tu inicio',s:'La abrís con un toque, como cualquier app.',b:bip?'Poner en mi inicio':'Mostrame cómo',f:guia});return r};
 // Debajo de los primeros pasos
-window.antes=n=>{const a=!suelta&&(ios||andro),b=N&&!N.estado().mail&&!(sinCuenta(n)&&!$('aviso').hidden&&$('aviso').classList.contains('con'));return a||b?`<div class="ini2">${a?'<button data-cu="inicio">Poner en mi inicio</button>':b?'<button data-cu="crear">Crear mi cuenta</button>':''}${b?'<button data-cu="entrar">Ya tengo cuenta</button>':''}</div>`:''};
+window.antes=n=>{const a=!suelta&&(ios||andro),b=N&&!N.estado().mail&&!($('aviso').dataset.k||'').startsWith('nube-ini');return a||b?`<div class="ini2">${a?'<button data-cu="inicio">Poner en mi inicio</button>':b?'<button data-cu="crear">Crear mi cuenta</button>':''}${b?'<button data-cu="entrar">Ya tengo cuenta</button>':''}</div>`:''};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-cu]');if(b)b.dataset.cu==='inicio'?guia():abrirCuenta(b.dataset.cu)});
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.ir&&!document.querySelector('dialog[open]'))irA(e.data.ir)});
 try{const d=sessionStorage.getItem('pesito-dice');if(d){sessionStorage.removeItem('pesito-dice');setTimeout(()=>toast(d),400)}}catch{}
