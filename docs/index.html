@@ -324,7 +324,7 @@ function occ(it,m){
   if(d<0||(it.rep?d%it.rep:d))return null;
   const k=it.rep?d/it.rep:0;
   if(it.n&&k>=it.n||it.end&&ymk(m)>it.end)return null;
-  const key=it.rep?ymk(m):'once',date=ymk(m)+'-'+p2(Math.min(+it.date.slice(8),dim(m)));
+  const key=it.rep?ymk(m):'once',date=ymk(m)+'-'+p2(Math.min(+(it.dias?.[ymk(m)]||it.date.slice(8)),dim(m)));
   return{it,key,date,amount:amountOf(it,key),paid:it.kind==='g'||!!it.paid?.[key],q:it.n?`Cuota ${k+1} de ${it.n}`:''};
 }
 const caen=(m,f)=>items.filter(f).map(i=>occ(i,m)).filter(Boolean).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
@@ -674,11 +674,16 @@ $('isave').onclick=async()=>{
     for(const o of l){
       b.textContent=`Guardando ${n+1} de ${l.length}`;
       if(o.t){const vt=$('tv').value,[k,n_]=o.q||[1,0],ini=ymk(idx(vt)-k+1)+vt.slice(7),pg={};if(o.q)for(let j=1;j<k;j++)pg[ymk(idx(vt)-k+j)]=ymk(idx(vt)-k+j)+vt.slice(7);if($('tp').checked)pg[o.q?ymk(idx(vt)):'once']=vt<today()?vt:today();
-        if(o.m)await save(o.m.id,()=>put(()=>col.doc(o.m.id).update({date:ini,est:false,tj:tj.marca,paid:pg,src:{[o.h]:1}})));
+        if(o.m)await save(o.m.id,()=>put(()=>col.doc(o.m.id).update({...(o.m.tj?{dias:{[ymk(idx(vt))]:+vt.slice(8)}}:{date:ini}),est:false,tj:tj.marca,paid:pg,src:{[o.h]:1}})));
         else await save(o.h,()=>put(()=>col.doc(o.h).set({est:false,res:rid,name:o.name,kind:'v',tj:tj.marca,compra:o.date,cur:o.cur,date:ini,rep:o.q?1:0,n:o.q?n_:null,cat:o.cat,amount:o.a,paid:pg,amts:{},hist:{},end:null,at:Date.now()})))}
       else if(o.v)await save(o.v.it.id,()=>put(()=>col.doc(o.v.it.id).update({paid:{[o.v.key]:o.date},amts:{[o.v.key]:o.a},src:{[o.h]:1}})));
       else await save(o.h,()=>put(()=>col.doc(o.h).set({imp:1,...(rid?{res:rid}:{}),name:o.name,kind:'g',cur:o.cur,date:o.date,rep:0,n:null,cat:o.cat,amount:o.a,paid:{},amts:{},hist:{},end:null,at:Date.now()})));
       n++;
+    }
+    if(tj){ // cuotas ya cargadas: toman el vencimiento de este resumen; el total puesto a mano se reemplaza
+      const vt=$('tv').value,mk=ymk(idx(vt)),pg=$('tp').checked?{paid:{[mk]:vt<today()?vt:today()}}:{};
+      for(const o of found)if(o.q&&!o.on&&o.m?.tj)await save(o.m.id,()=>put(()=>col.doc(o.m.id).update({dias:{[mk]:+vt.slice(8)},...pg})));
+      if(l.length)for(const i of items.filter(i=>i.prov&&i.tj===tj.marca&&idx(i.date)===idx(vt)))await save(i.id,()=>put(()=>col.doc(i.id).delete()));
     }
     $('idlg').close();sel=null;if(!flipping&&(tj||l.length))M=idx(tj?$('tv').value:l[0].date);draw();if(rid)radio(rid);toast((n===1?'1 gasto cargado':`${n} gastos cargados`)+(sinPdf?', pero no pude guardar el PDF':''));
   }catch{ierr(`Se guardaron ${n} de ${l.length}. Volvé a importar el mismo archivo: sigue donde quedó.`)}
@@ -808,6 +813,7 @@ F.onsubmit=e=>{
   const old=edit&&items.find(i=>i.id===edit.id);
   if(edit&&!old){$('dlg').close();toast('Ese ítem ya no existe.');return}
   if(old){
+    if(old.dias&&date!==old.date)d.dias=null;
     const k=edit.key,was=amountOf(old,k);
     if(old.rep&&rep){
       if(Math.abs(a-was)>.004){if(val('sc')==='one')d.amts={[k]:a};else{d.hist={[k]:a};d.amts={[k]:null};for(const x in old.hist||{})if(x>k)d.hist[x]=null;for(const x in old.amts||{})if(x>k)d.amts[x]=null}}
@@ -913,7 +919,7 @@ function verRes(){
 }
 $('ors').onclick=()=>{$('mdlg').close();verRes()};
 $('lb').onclick=e=>{const b=e.target.closest('[data-r]');if(b){$('ldlg').close();radio(b.dataset.r)}};
-const deRes=r=>r.tipo==='cuenta'?items.filter(i=>i.res===r.id).map(i=>occ(i,idx(i.date))).filter(Boolean):caen(idx(r.f),i=>i.tj===r.marca&&i.date.slice(8)===r.f.slice(8));
+const deRes=r=>r.tipo==='cuenta'?items.filter(i=>i.res===r.id).map(i=>occ(i,idx(i.date))).filter(Boolean):caen(idx(r.f),i=>i.tj===r.marca&&!i.prov).filter(o=>o.date===r.f);
 const temC=r=>r.tna/100*30/365*1.21; // costo mensual de financiar, con IVA
 function meses(d,p,i){if(p<=d*i)return null;let n=0,t=0;while(d>.5&&n<600){d=d*(1+i);const x=Math.min(p,d);d-=x;t+=x;n++}return{n,t}}
 function radio(id){
@@ -960,7 +966,7 @@ function anio(){
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   const T=today(),Y=+T.slice(5,7)===1&&+T.slice(8)<16?+T.slice(0,4)-1:+T.slice(0,4),l=[];
   // cada compra cuenta en su fecha real, y las cuotas una sola vez
-  for(const it of items){if(it.kind==='i'||it.cur==='USD'||/^(saldo del|financiaci|intereses|plan v|percepci|iva )/i.test(it.name))continue;const f=it.compra||it.date;if(it.kind==='g'||it.tj||it.n){if(+f.slice(0,4)===Y&&f<=T)l.push({n:/^pedidosya/i.test(it.name)?'PedidosYa':it.name,a:it.amount*(it.n||1),f,c:it.cat})}
+  for(const it of items){if(it.kind==='i'||it.cur==='USD'||/^(resto de|saldo del|financiaci|intereses|plan v|percepci|iva )/i.test(it.name))continue;const f=it.compra||it.date;if(it.kind==='g'||it.tj||it.n){if(+f.slice(0,4)===Y&&f<=T)l.push({n:/^pedidosya/i.test(it.name)?'PedidosYa':it.name,a:it.amount*(it.n||1),f,c:it.cat})}
     else for(const k in it.paid||{})if(it.paid[k]&&+it.paid[k].slice(0,4)===Y)l.push({n:it.name,a:amountOf(it,k),f:it.paid[k],c:it.cat,s:1})}
   $('wdlgt').textContent='Tu '+Y;
   if(l.length<8){$('wb').innerHTML=`<p class="hint" style="margin-top:12px">Con ${l.length===1?'un solo gasto':l.length+' gastos'} todavía no hay mucho para contar. Importá el resumen de tu tarjeta y volvé.</p>`;$('wdlg').showModal();return}
