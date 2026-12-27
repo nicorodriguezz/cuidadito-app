@@ -1,4 +1,4 @@
-# Pesito
+# Soy Pesito
 
 App para llevar gastos y vencimientos, con un calendario que muestra qué hay que pagar cada día.
 

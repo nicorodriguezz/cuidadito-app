@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Pesito: gastos y pagos</title>
-<meta name="claude:search" content="Pesito: app personal para llevar gastos, ingresos y vencimientos en español. Tiene un menú abajo con Inicio, Panel, Meses, un botón + para registrar, Alertas y Perfil. El Inicio muestra cuánta plata hay, cuánto falta pagar, un calendario anillado que se pasa como un libro y los gastos por categoría. El Panel dice cuánto se puede gastar por día, qué viene y da acceso al plan, reintegros, meta, inflación, cierre, resúmenes y el año. Meses compara lo que entra, lo que sale y lo que queda, por categoría y en cuotas, para atrás y para adelante. Alertas ordena lo que vence. Importa resúmenes de tarjeta, banco o Mercado Pago en PDF, Excel o CSV, y lee facturas en PDF.">
+<title>Soy Pesito: gastos y pagos</title>
+<meta name="claude:search" content="Soy Pesito: app personal para llevar gastos, ingresos y vencimientos en español. Tiene un menú abajo con Inicio, Panel, Meses, un botón + para registrar, Alertas y Perfil. El Inicio muestra cuánta plata hay, cuánto falta pagar, un calendario anillado que se pasa como un libro y los gastos por categoría. El Panel dice cuánto se puede gastar por día, qué viene y da acceso al plan, reintegros, meta, inflación, cierre, resúmenes y el año. Meses compara lo que entra, lo que sale y lo que queda, por categoría y en cuotas, para atrás y para adelante. Alertas ordena lo que vence. Importa resúmenes de tarjeta, banco o Mercado Pago en PDF, Excel o CSV, y lee facturas en PDF.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <script>
@@ -1595,7 +1595,7 @@ const guiaCasa=()=>{const f=gTemas().filter(g=>!gvio(g.k)).length;
   if(NH&&items.some(i=>i.at>1e12&&i.at<1798403792000))return gvio('salir')&&gvio('dos')?[]:[{k:'nuevo-dos',t:'Dos cosas nuevas en Pesito',s:'Un plan para salir de la tarjeta y una hoja para los gastos de a dos.',b:'Mostrame',f:()=>{visto('nuevo-dos');abrirGuia(gTemas().findIndex(g=>g.k==='salir'))}}];
   return gv&&f&&!vistos.includes('guia')?[{k:'guia',t:gvio('gasto')?'Ya sabés anotar. ¿Te muestro el resto?':'¿Te muestro cómo se usa?',s:'Son pasos cortos, con dibujos.',b:'Ver la guía',f:()=>abrirGuia(gFalta())}]:[]};
 // Pasarle la app a alguien, con la frase aprobada
-$('opa').hidden=!window.respaldo;$('opa').onclick=async()=>{const url=location.origin+location.pathname,text='Pesito. Tu plata ordenada, tu cabeza despejada.';if(navigator.share)try{await navigator.share({title:'Pesito',text,url});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link copiado. Pegalo donde quieras')}catch{toast(url)}};
+$('opa').hidden=!window.respaldo;$('opa').onclick=async()=>{const url=location.origin+location.pathname,text='Soy Pesito. Tu plata ordenada, tu cabeza despejada.';if(navigator.share)try{await navigator.share({title:'Soy Pesito',text,url});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link copiado. Pegalo donde quieras')}catch{toast(url)}};
 
 // ---- Pantalla del +
 // Lo que más anotás a mano: con un toque se repite
@@ -2213,7 +2213,7 @@ ${f.length?`<h3>Falta pagar</h3>${f.map(filaDos).join('')}`:''}${p.length?`<h3>$
 function verElegir(){const m=dx.m,s=$('dos_dlg').scrollTop,l=crudo(m).filter(o=>!o.it.salir).slice().reverse();verD('elegir',`<div class="bar"><button type="button" class="nav" data-dm="-1" aria-label="Mes anterior">${svg('chevron-left',22)}</button><h2 aria-live="polite">${cap(MES[m%12])} <span>${Math.floor(m/12)}</span></h2><button type="button" class="nav" data-dm="1" aria-label="Mes siguiente">${svg('chevron-right',22)}</button></div><p class="hint" style="margin-top:8px">Marcá lo que va a la hoja con ${esc(H.otro)}. Lo que se repite va todos los meses.</p>${l.map(o=>`<label class="dosm">${icon(o.it)}<span class="t"><strong>${esc(o.it.name)}</strong><span>${corta(o.date)}, ${money(o.amount,o.it.cur)}${o.q?' · '+o.q:''}</span></span><input type="checkbox" data-dt="${esc(o.it.id)}" ${esDos(o.it)?'checked':''}></label>`).join('')||`<p class="hint" style="text-align:center;margin:22px 0">No anotaste nada en ${MES[m%12]}.</p>`}<button type="button" class="go" data-d="hoja" style="margin-top:16px">Listo</button>`);$('dos_dlg').scrollTop=s}
 const marcarDos=(it,si)=>{const a=it.dos??null;quiet(save(it.id,()=>col.doc(it.id).update({dos:si?H.k:0})));return a};
 const linkDos=()=>location.origin+location.pathname+'#pareja='+H.codigo;
-async function mandarDos(){const t=`Armemos la hoja de los dos en Pesito, para ver lo que pagamos juntos. Entrá acá:\n${linkDos()}\n\nSi ya lo tenés en tu celular, abrilo, tocá Panel, De a dos, y poné este código: ${conGuion(H.codigo)}`;
+async function mandarDos(){const t=`Armemos la hoja de los dos en la app Soy Pesito, para ver lo que pagamos juntos. Entrá acá:\n${linkDos()}\n\nSi ya lo tenés en tu celular, abrilo, tocá Panel, De a dos, y poné este código: ${conGuion(H.codigo)}`;
   if(navigator.share)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(t);toast('Copiado. Pegalo en un mensaje')}catch{toast('Pasale el código de arriba')}}
 $('dos_v').onclick=()=>dx.v==='codigo'?dibDos():H?.otro?verHojaDos():dibDos();

@@ -3,7 +3,7 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('gastos-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data==='version')e.source.postMessage(C.slice(7))});
 // Avisos de vencimientos: llegan aunque la app esté cerrada, y al tocarlos se abre Alertas
-self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}e.waitUntil(Promise.all([self.registration.showNotification(d.t||'Pesito',{body:d.b||'Tenés algo por pagar',icon:'icon-192.png',badge:'badge.png',lang:'es',tag:'pesito',renotify:true}),Promise.resolve(self.navigator.setAppBadge?.()).catch(()=>{})]))});
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}e.waitUntil(Promise.all([self.registration.showNotification(d.t||'Soy Pesito',{body:d.b||'Tenés algo por pagar',icon:'icon-192.png',badge:'badge.png',lang:'es',tag:'pesito',renotify:true}),Promise.resolve(self.navigator.setAppBadge?.()).catch(()=>{})]))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async l=>{const c=l.find(x=>x.url.startsWith(self.registration.scope));if(c)try{await c.focus();return c.postMessage({ir:'ale'})}catch{}return self.clients.openWindow('./?alertas')}))});
 self.addEventListener('fetch',e=>{
   // "Compartir" desde otra app (Android): guarda el archivo un momento y abre Pesito
