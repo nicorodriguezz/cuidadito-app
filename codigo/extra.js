@@ -2,7 +2,7 @@
 {
 // Archivo que llegó con "Compartir"
 const lista=f=>{const i=setInterval(()=>{if(document.getElementById('imp').disabled)return;clearInterval(i);f()},60)},va=location.search;
-if(/^\?(compartido|gasto|alertas)$/.test(va))history.replaceState(null,'','./');
+if(/^\?(compartido|gasto|alertas|instalar)$/.test(va))history.replaceState(null,'','./'+location.hash);window.entrada=va;
 if(va==='?compartido'&&window.caches)caches.open('compartido').then(async c=>{const r=await c.match('archivo');if(!r)return;await c.delete('archivo');const f=await r.blob();lista(()=>{document.getElementById('imp').click();window.recibir(f)})}).catch(()=>{});
 // Accesos directos: mantener apretado el ícono de la app
 if(va==='?gasto')lista(()=>document.getElementById('rap').click());
