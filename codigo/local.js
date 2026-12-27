@@ -28,10 +28,12 @@ if(sano)pronto();
 else idb('readonly',s=>s.get('ultima')).then(d=>{if(d&&typeof d==='object')return cambiar(x=>merge(d,x))}).catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator){
-  // Busca versiones nuevas al abrir y al volver a la app; recarga solo si no hay nada a medio cargar
-  const sw=navigator.serviceWorker;let habia=!!sw.controller,nueva=false;
+  // Busca versiones nuevas al abrir y al volver a la app. Si ya la estás usando, espera a la próxima vez que vuelvas para no cortarte
+  const sw=navigator.serviceWorker,V='VERSION';let habia=!!sw.controller,nueva=false,toco=false;
   const recargar=()=>{if(nueva&&!document.querySelector('dialog[open]')){nueva=false;location.reload()}};
-  sw.addEventListener('controllerchange',()=>{if(habia){nueva=true;recargar()}habia=true});
+  addEventListener('pointerdown',()=>toco=true,{once:true,capture:true});
+  sw.addEventListener('controllerchange',()=>{const h=habia;habia=true;if(h)sw.controller?.postMessage('version')});
+  sw.addEventListener('message',e=>{if(typeof e.data==='string'&&e.data!==V){nueva=true;if(!toco)recargar()}});
   addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){recargar();sw.getRegistration().then(r=>r?.update()).catch(()=>{})}});
 }
