@@ -23,10 +23,10 @@ $('bxls').onclick=async()=>{
   const l=window.movimientos();if(!l.length)return say('Todavía no hay nada para exportar.');
   try{if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='xlsx.js';s.onload=ok;s.onerror=no;document.head.append(s)});
     const h=XLSX.utils.json_to_sheet(l),w=XLSX.utils.book_new();h['!cols']=[11,28,16,13,9,10,13,11].map(wch=>({wch}));XLSX.utils.book_append_sheet(w,h,'Movimientos');
-    await entregar(new File([XLSX.write(w,{type:'array',bookType:'xlsx'})],`pesito-${hoy()}.xlsx`,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Planilla lista.')}catch{say('No se pudo armar la planilla. Probá de nuevo.')}
+    await entregar(new File([XLSX.write(w,{type:'array',bookType:'xlsx'})],`cuidadito-${hoy()}.xlsx`,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Planilla lista.')}catch{say('No se pudo armar la planilla. Probá de nuevo.')}
 };
 $('bsave').onclick=()=>{
-  entregar(new File([JSON.stringify({app:'gastos',v:1,datos:respaldo.load()})],`pesito-${hoy()}.json`,{type:'application/json'}),'Copia lista.');
+  entregar(new File([JSON.stringify({app:'gastos',v:1,datos:respaldo.load()})],`cuidadito-${hoy()}.json`,{type:'application/json'}),'Copia lista.');
   try{localStorage.setItem('pesito-copia-f',hoy())}catch{}
 };
 $('brest').onclick=()=>$('bfile').click();

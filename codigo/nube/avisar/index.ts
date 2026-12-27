@@ -23,7 +23,7 @@ export async function cifrar(texto: string, p256dh: string, auth: string) {
   const c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']), junta(te.encode(texto), new Uint8Array([2])));
   return junta(sal, new Uint8Array([0, 0, 16, 0, 65]), mia, new Uint8Array(c));
 }
-// Firma que identifica a Pesito ante Apple y Google (RFC 8292)
+// Firma que identifica a Cuidadito ante Apple y Google (RFC 8292)
 export async function firmar(extremo: string, publica: string, privada: string) {
   const u = de64(publica), jwk = { kty: 'EC', crv: 'P-256', x: b64(u.slice(1, 33)), y: b64(u.slice(33, 65)), d: privada };
   const k = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
