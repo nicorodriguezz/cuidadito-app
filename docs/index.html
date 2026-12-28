@@ -126,7 +126,7 @@ dialog::backdrop{background:#0007}
 #toast span,#toast div{min-width:0}#toast button{flex:none;white-space:nowrap}#toast{max-width:calc(100vw - 32px);box-sizing:border-box}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;padding:4px 18px;min-height:48px;display:flex;align-items:center;gap:16px;z-index:30;width:max-content;max-width:calc(100% - 32px);font-size:15px}
 dialog #toast{bottom:max(20px,calc(var(--kb,0px) + 12px))}#toast button{font-weight:700;text-decoration:underline;height:44px}
-@media(max-width:374px){#toast.dos{flex-wrap:wrap;gap:0 18px;justify-content:flex-end;padding:9px 16px 2px}#toast.dos span{flex:1 0 100%}}
+@media(max-width:374px){#toast.cartel2{flex-wrap:wrap;gap:0 18px;justify-content:flex-end;padding:9px 16px 2px}#toast.cartel2 span{flex:1 0 100%}}
 [hidden]{display:none!important}
 .seg.tres label:has(:checked){background:var(--ink);color:var(--bg)}.seg.tres{grid-template-columns:repeat(3,1fr);margin:0}.tres label{position:relative}
 .sw{display:flex;align-items:center;gap:14px;min-height:56px;cursor:pointer}.sw>span{flex:1;font-weight:500}.sw small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
@@ -531,7 +531,7 @@ else idb('readonly',s=>s.get('ultima')).then(d=>{if(!d||typeof d!=='object')retu
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator){
   // Busca versiones nuevas al abrir y al volver a la app. Si ya la estás usando, espera a la próxima vez que vuelvas para no cortarte
-  const sw=navigator.serviceWorker,V='90c341c1';let habia=!!sw.controller,nueva=false,toco=false;
+  const sw=navigator.serviceWorker,V='992938af';let habia=!!sw.controller,nueva=false,toco=false;
   const recargar=()=>{if(nueva&&!document.querySelector('dialog[open]')){nueva=false;location.reload()}};
   addEventListener('pointerdown',()=>toco=true,{once:true,capture:true});
   sw.addEventListener('controllerchange',()=>{const h=habia;habia=true;if(h)sw.controller?.postMessage('version')});
@@ -1117,7 +1117,7 @@ function save(id,fn){
   chain[id]=p.catch(()=>{});return p;
 }
 // El aviso se muestra dentro de la ventana abierta, si hay una, para que se vea y se pueda deshacer
-let tt;function toast(m,undo,b,ed){const t=$('toast'),d=[...document.querySelectorAll('dialog[open]')].pop()||document.body,e=t.children[1];if(t.parentNode!==d)d.append(t);t.firstChild.textContent=m;t.classList.toggle('dos',!!ed);e.hidden=!ed;e.onclick=()=>{t.hidden=true;ed?.()};t.lastChild.hidden=!undo;t.lastChild.textContent=b||'Deshacer';t.lastChild.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ed?8000:undo?6000:3200)}
+let tt;function toast(m,undo,b,ed){const t=$('toast'),d=[...document.querySelectorAll('dialog[open]')].pop()||document.body,e=t.children[1];if(t.parentNode!==d)d.append(t);t.firstChild.textContent=m;t.classList.toggle('cartel2',!!ed);e.hidden=!ed;e.onclick=()=>{t.hidden=true;ed?.()};t.lastChild.hidden=!undo;t.lastChild.textContent=b||'Deshacer';t.lastChild.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ed?8000:undo?6000:3200)}
 document.addEventListener('close',e=>{const t=$('toast');if(e.target.contains(t))document.body.append(t)},true);
 const body=it=>{const{id,...b}=it;return JSON.parse(JSON.stringify(b))};
 const quiet=p=>p.catch(()=>{});
