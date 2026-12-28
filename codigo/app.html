@@ -1817,7 +1817,7 @@ $('ayl').onclick=e=>{const b=e.target.closest('[data-tk]');if(b)recorrer(b.datas
 // La primera vez se ofrece sola, una sola vez
 function ofrecer(gasto){
   if(gt||vistos.includes('tour')||document.querySelector('dialog[open]'))return;visto('tour');
-  gt={k:'',i:0,mio:new Set(),l:[{en:'ini',s:gasto?barra('mas'):null,t:gasto?'¡Listo, así de fácil!':'¿Te muestro la app?',x:(gasto?'Para anotar otro, tocá el +. ¿Te muestro el resto? ':'')+'Es un minuto: te marco cada botón y te cuento qué hace.',g:'Sí, mostrame',gf:()=>recorrer('todo'),of:()=>{tourFin();toast('Cuando quieras, está en Perfil, en Ayuda')}}]};tourVer(1)}
+  gt={k:'',i:0,mio:new Set(),l:[{en:'ini',s:gasto?barra('mas'):null,t:gasto?'¡Listo! ¿Te muestro el resto?':'¿Te muestro la app?',x:'',g:'Sí, mostrame',gf:()=>recorrer('todo'),of:()=>{tourFin();toast('Cuando quieras, está en Perfil, en Ayuda')}}]};tourVer(1)}
 function recorrer(k){
   if(gt)tourFin();document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   const T=TOUR[k],l=T.p().filter(p=>p.si!==false);if((sel||M!==idx(today()))&&!flipping){sel=null;M=idx(today());draw()}
@@ -1834,7 +1834,7 @@ function tourVer(dir){
   if(p.s&&!tourQue(p).length){const n=gt.i+dir;if(n<0||n>=gt.l.length)return tourFin();gt.i=n;return tourVer(dir)}
   if(p.fin){tov=[...new Set([...(tov||[]),gt.k])];try{localStorage.setItem('pesito-tour',JSON.stringify(tov))}catch{}}
   const n=gt.l.length-(gt.k?1:0);$('to_n').textContent=p.s&&gt.k?`${gt.i+1} de ${n}`:'';$('to_n').hidden=!p.s||!gt.k;$('to_p').hidden=!gt.k;$('to_p').firstChild.style.width=(gt.i+1)/(n+1)*100+'%';
-  $('to_t').textContent=p.t;$('to_x').textContent=de(p.x);$('to_g').textContent=p.g||'Siguiente';$('to_s').textContent=p.o??'Omitir';$('to_s').hidden=p.o==='';$('to_v').innerHTML=svg('chevron-left',22);$('to_v').hidden=!gt.i||!!p.fin;
+  $('to_t').textContent=p.t;$('to_x').textContent=de(p.x);$('to_x').hidden=!p.x;$('to_g').textContent=p.g||'Siguiente';$('to_s').textContent=p.o??'Omitir';$('to_s').hidden=p.o==='';$('to_v').innerHTML=svg('chevron-left',22);$('to_v').hidden=!gt.i||!!p.fin;
   $('to_h').className=p.q?'gto':'';D.classList.toggle('sin',!p.s);if(!D.open){D.classList.add('ya');D.showModal();requestAnimationFrame(()=>D.classList.remove('ya'))}
   gt.r='';tourLugar(1);$('to_b').style.animation='none';$('to_b').offsetWidth;$('to_b').style.animation='';$('to_g').focus({preventScroll:true});clearInterval(gt.t);gt.t=setInterval(()=>gt&&($('tour').open?tourLugar():tourFin()),250);
   if(p.fin&&(gt.k==='todo'||p.g==='Terminar'))festejo(D)}
