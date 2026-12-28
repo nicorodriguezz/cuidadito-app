@@ -96,7 +96,7 @@ $('cu_b').addEventListener('click',async e=>{
 });
 $('cu_x').onclick=()=>$('cu_dlg').close();
 window.abrirCuenta=m=>ver(est.vencida?'volver':est.mail?m==='avisos'&&!est.avisos?m:'cuenta':m||'crear');$('cu_btn').onclick=()=>abrirCuenta();
-$('cu_ac').onchange=async()=>{if($('cu_ac').checked){$('cu_ac').checked=false;ver('avisos')}else{activos=false;pintar();await N.avisos.apagar();toast('No te aviso más en este celular')}};
+$('cu_ac').onchange=async()=>{if($('cu_ac').checked){$('cu_ac').checked=false;ver('avisos')}else{activos=false;pintar();await N.avisos.apagar();toast(aca('No te aviso más en este celular'))}};
 $('cu_ah').onchange=async()=>{const h=+$('cu_ah').value;await piezas.ajuste({avisos:h});N.sincronizar();toast(`Te aviso a las ${h}:00`)};
 // El link del mail para poner una clave nueva
 let rec=null;{const p=new URLSearchParams(location.hash.slice(1));if(p.get('type')==='recovery'&&p.get('access_token')){rec=Object.fromEntries(p);history.replaceState(history.state,'',location.pathname);ver('nueva')}else if(p.get('error_code')){history.replaceState(history.state,'',location.pathname);ver('olvido',{e:'Ese link ya no sirve. Pedí otro.'})}}

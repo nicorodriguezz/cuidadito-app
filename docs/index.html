@@ -9,9 +9,9 @@
 <script>
 // Ajustes de este teléfono, antes de dibujar para que no parpadee. Oscuro si no se eligió otra cosa
 // En una computadora los textos no hablan del teléfono
-window.aca=s=>innerWidth<900||/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?s:s.replace(/est[ea] (teléfono|celular)/g,'esta compu').replace(/\bel teléfono/g,'la compu').replace(/\bdel teléfono/g,'de la compu').replace(/tu celular/g,'tu compu').replace(/al celular/g,'a la compu').replace('Si lo perdés','Si la perdés');
+window.compu=()=>innerWidth>=900&&!/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)&&!(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);window.aca=s=>!compu()?s:s.replace(/est[ea] (teléfono|celular)/g,'esta compu').replace(/\bel teléfono/g,'la compu').replace(/\bdel teléfono/g,'de la compu').replace(/tu celular/g,'tu compu').replace(/al celular/g,'a la compu').replace('Si lo perdés','Si la perdés');
 (()=>{const r=document.documentElement;let a={};try{a=JSON.parse(localStorage.getItem('pesito-ajustes'))||{}}catch{}
-window.ajustar=x=>{Object.assign(a,x);r.dataset.tema=['claro','auto'].includes(a.tema)?a.tema:'oscuro';r.dataset.fondo=a.fondo===false?'no':'si';
+window.ajustar=x=>{Object.assign(a,x);r.dataset.tema=['claro','auto'].includes(a.tema)?a.tema:'oscuro';r.dataset.fondo=a.fondo===false?'no':'si';r.dataset.tapado=a.oculto?'si':'no';
   const o=r.dataset.tema==='oscuro',c=r.dataset.tema==='claro';document.querySelectorAll('meta[name=theme-color]').forEach((m,i)=>m.content=o||!c&&i?'#111112':'#ffffff');
   try{localStorage.setItem('pesito-ajustes',JSON.stringify(a))}catch{}return a};ajustar({})})();
 </script>
@@ -146,7 +146,9 @@ dialog #toast{bottom:max(20px,calc(var(--kb,0px) + 12px))}#toast button{font-wei
 #bar b{position:absolute;top:4px;left:calc(50% + 6px);min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--red);color:var(--bg);font-size:12px;font-weight:700;line-height:19px;text-align:center}
 @media(pointer:coarse){body:has(main input:not([type=checkbox],[type=radio],[type=file]):focus) #bar{display:none}}
 #right{margin-top:26px}#t-mes>.seg{margin-bottom:14px}
-.hd{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-bottom:12px}
+.hd{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:44px;margin-bottom:12px}
+#ojo{position:absolute;z-index:3;right:16px}main:has(>#t-ini[hidden])>#ojo{margin-top:3px}#bar #ojoc{display:none}#ojoc em{font-style:normal}#ndlg .dh h2{margin-right:6px}@media(max-width:380px){#ndlg .dh h2{font-size:18px;letter-spacing:-.03em}#ndlg #sort{font-size:13px;width:min(94px,26vw);padding-left:9px;border-right-width:6px;text-overflow:ellipsis}#ndlg .dh .nav{width:38px}}
+[data-tapado=si] :is(#fa,#fhv,#ra,#pp,#pt,#va,#rec_m,#gm,#gt,#ta,#fac_a,#sal_d,#sal_m,#sal_oa):not(.ve,:placeholder-shown){-webkit-text-security:disc}[data-tapado=si] #itext:not(:focus,:placeholder-shown){filter:blur(5px)}[data-tapado=si] .pag{filter:blur(16px)}
 #toast{pointer-events:none}#toast button{pointer-events:auto}
 .ti{font-size:29px;font-weight:650;letter-spacing:-.028em;line-height:1.2;margin:8px 2px 16px}.sub{color:var(--mut);margin:-12px 2px 16px;font-size:15px}
 .card{background:var(--page);border:1px solid var(--line);border-radius:22px;padding:14px 16px 12px;margin:0 0 14px}
@@ -255,9 +257,9 @@ main{max-width:1500px;padding:calc(22px + var(--arr)) 30px 34px}
 .card{margin-bottom:16px}
 /* Inicio: la plata arriba de todo, después el calendario y al lado lo que vence y lo gastado */
 #t-ini{display:grid;position:relative;grid-template-columns:minmax(330px,420px) minmax(0,1fr);column-gap:30px;grid-template-rows:repeat(5,auto) 1fr;align-content:start}
-.hd{position:absolute;top:10px;right:10px;z-index:3;display:block;margin:0}.hd h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hd{position:absolute;width:1px;height:1px;min-height:0;margin:0;overflow:hidden;clip-path:inset(50%)}#ojo{display:none}#bar #ojoc{display:grid;margin-top:auto}#bar #ojoc em{display:none}
 .left{display:contents}
-.total{grid-area:1/1/2/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:38px;align-content:center;align-items:center;text-align:left;min-height:104px;margin:0 0 16px;padding:14px 66px 14px 24px;background:var(--page);border:1px solid var(--line);border-radius:22px}
+.total{grid-area:1/1/2/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:38px;align-content:center;align-items:center;text-align:left;min-height:104px;margin:0 0 16px;padding:14px 24px;background:var(--page);border:1px solid var(--line);border-radius:22px}
 .par{grid-area:1/1/5/2;display:flex;gap:40px;align-items:start}.par>*{text-align:left}.total .big{font-size:33px;line-height:40px}.total .big.set{font-size:15px}
 .total>p{grid-column:2;margin:0;padding-left:38px;border-left:1px solid var(--line)}.total #dia{align-self:end}#out{grid-column:2;padding-left:38px;border-left:1px solid var(--line)}#out:empty{display:none}
 #vpl{grid-area:1/3/5/4;margin:0;white-space:nowrap}
@@ -289,7 +291,7 @@ main{max-width:1500px;padding:calc(22px + var(--arr)) 30px 34px}
 body{--rail:188px}main{padding:calc(22px + var(--arr)) 26px 28px}#t-ini{grid-template-columns:340px minmax(0,1fr);column-gap:24px}
 #bar{padding:calc(26px + var(--arr)) 14px 26px;gap:4px}#bar .lg{width:auto;height:auto;margin:0 0 22px 10px;justify-content:flex-start}#bar .lg svg{width:142px;height:auto}
 #bar button{display:flex;align-items:center;gap:13px;height:48px;padding:0 14px;font-size:16px}#bar button>i{width:24px;height:24px;border-radius:0;background:none}#bar [aria-current]{background:var(--pill)}#bar [aria-current]>i{background:none}
-#bar b{position:static;margin-left:auto;font-size:13px}
+#bar b{position:static;margin-left:auto;font-size:13px}#bar #ojoc{display:flex;font-size:15px;white-space:nowrap}#bar #ojoc em{display:inline}#bar #ojoc svg{width:24px;height:24px}
 #bar #bmas{height:52px;margin:0 0 14px;background:#ffc93c;box-shadow:inset 0 0 0 3px #e9a21b;color:#4a2c0a;font-weight:650}#bar #bmas>i{width:24px;height:24px;background:none;box-shadow:none}#bar #bmas svg{width:25px;height:25px}#bar #bmas::after{content:"Registrar"}#bar #bmas[aria-current]::after{content:"Cerrar"}
 #mb[data-v=cat]{display:grid;grid-template-columns:minmax(0,1fr) 290px;column-gap:18px;align-items:start}
 .tools{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 2px}.mz tbody th::after,.mz tfoot th::after{display:none}
@@ -306,8 +308,9 @@ body{--rail:188px}main{padding:calc(22px + var(--arr)) 26px 28px}#t-ini{grid-tem
 <canvas id="lluvia" aria-hidden="true"></canvas>
 <main>
 <p id="note" role="status" hidden></p>
+<button class="nav ojo" id="ojo"></button>
 <section class="tab" id="t-ini" aria-label="Inicio">
-<div class="hd"><span></span><h1><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cuidadito" viewBox="26 -722 4240 770"><path fill="currentColor" d="M289 13Q243 13 197 -4Q152 -20 114 -53Q77 -85 54 -132Q32 -179 32 -240Q32 -301 54 -347Q77 -394 114 -426Q151 -458 196 -475Q242 -491 287 -491Q323 -491 353 -482Q384 -473 405 -460Q427 -448 436 -436Q451 -424 463 -412Q474 -400 472 -381Q470 -370 464 -360Q459 -349 449 -338Q422 -303 394 -307Q381 -312 368 -320Q355 -327 343 -335Q331 -342 317 -347Q304 -352 287 -352Q254 -352 228 -338Q203 -323 188 -298Q174 -273 174 -239Q174 -206 188 -181Q203 -155 228 -141Q253 -126 285 -126Q302 -126 316 -130Q330 -134 341 -141Q352 -147 357 -152Q369 -160 379 -166Q389 -172 401 -172Q414 -172 427 -162Q441 -153 457 -132Q473 -113 475 -97Q477 -80 467 -65Q457 -51 437 -37Q427 -29 406 -17Q384 -5 354 4Q324 13 289 13ZM767 9Q721 9 681 -9Q642 -26 612 -58Q582 -90 566 -134Q550 -178 550 -231V-419Q550 -438 553 -453Q557 -469 571 -478Q586 -488 619 -488Q652 -488 667 -478Q681 -468 685 -453Q688 -437 688 -418V-230Q688 -199 699 -175Q710 -152 732 -140Q754 -127 785 -127Q817 -127 839 -140Q862 -153 874 -176Q887 -199 887 -230V-419Q887 -438 890 -454Q894 -469 909 -479Q923 -488 956 -488Q990 -488 1004 -478Q1018 -468 1021 -453Q1025 -437 1025 -418V-58Q1025 -40 1021 -25Q1018 -10 1003 -1Q989 9 956 9Q932 9 918 3Q904 -2 898 -11Q892 -19 890 -28Q889 -38 889 -45L900 -63Q895 -57 885 -45Q874 -34 857 -21Q840 -9 818 0Q795 9 767 9ZM1192 10Q1159 10 1144 0Q1130 -10 1127 -26Q1123 -42 1123 -60V-418Q1123 -436 1127 -452Q1130 -468 1145 -477Q1160 -487 1193 -487Q1226 -487 1240 -477Q1254 -467 1258 -451Q1261 -435 1261 -416V-59Q1261 -41 1258 -25Q1254 -9 1240 0Q1225 10 1192 10ZM1192 -569Q1158 -569 1142 -579Q1127 -589 1124 -606Q1120 -623 1120 -642Q1120 -662 1124 -678Q1128 -694 1143 -704Q1159 -714 1193 -714Q1227 -714 1242 -703Q1257 -693 1260 -677Q1264 -660 1264 -640Q1264 -622 1260 -605Q1257 -588 1242 -579Q1227 -569 1192 -569ZM1575 8Q1530 8 1489 -11Q1448 -30 1416 -64Q1384 -99 1366 -144Q1348 -190 1348 -241Q1348 -291 1366 -335Q1384 -380 1416 -414Q1448 -448 1489 -468Q1531 -487 1575 -487Q1624 -487 1661 -468Q1698 -449 1723 -415Q1749 -381 1762 -336Q1775 -291 1776 -241Q1776 -191 1764 -146Q1751 -101 1725 -66Q1700 -31 1662 -12Q1625 8 1575 8ZM1594 -127Q1624 -127 1648 -142Q1672 -157 1686 -182Q1701 -207 1701 -239Q1701 -271 1687 -296Q1673 -321 1648 -336Q1624 -351 1593 -351Q1563 -351 1538 -337Q1514 -322 1500 -297Q1485 -271 1485 -239Q1485 -207 1500 -182Q1514 -157 1539 -142Q1565 -127 1594 -127ZM1773 9Q1741 9 1726 -1Q1711 -11 1706 -34V-644Q1706 -662 1708 -678Q1711 -694 1725 -704Q1739 -714 1772 -714Q1805 -714 1820 -704Q1834 -695 1837 -679Q1841 -663 1841 -645V-61Q1841 -43 1838 -27Q1834 -11 1820 -1Q1806 9 1773 9ZM2346 8Q2312 8 2296 -4Q2280 -16 2280 -35L2289 -59Q2282 -48 2264 -32Q2247 -16 2218 -4Q2189 8 2148 8Q2101 8 2060 -11Q2018 -31 1986 -66Q1954 -101 1936 -146Q1917 -191 1917 -241Q1917 -290 1936 -334Q1954 -378 1987 -413Q2019 -447 2061 -467Q2102 -487 2148 -487Q2186 -487 2213 -476Q2240 -465 2259 -450Q2277 -435 2288 -420L2280 -440Q2280 -463 2296 -475Q2312 -487 2347 -487Q2380 -487 2394 -477Q2408 -467 2411 -451Q2415 -435 2415 -415V-62Q2415 -44 2411 -27Q2408 -11 2394 -1Q2380 8 2346 8ZM2168 -127Q2197 -127 2221 -143Q2244 -158 2259 -183Q2273 -208 2273 -240Q2273 -273 2258 -298Q2244 -323 2220 -338Q2195 -352 2166 -352Q2134 -352 2109 -337Q2084 -322 2069 -296Q2054 -271 2054 -238Q2054 -207 2069 -182Q2084 -157 2110 -142Q2136 -127 2168 -127ZM2721 8Q2676 8 2635 -11Q2594 -30 2562 -64Q2530 -99 2512 -144Q2494 -190 2494 -241Q2494 -291 2512 -335Q2530 -380 2562 -414Q2594 -448 2635 -468Q2677 -487 2721 -487Q2770 -487 2807 -468Q2844 -449 2869 -415Q2895 -381 2908 -336Q2921 -291 2922 -241Q2922 -191 2910 -146Q2897 -101 2871 -66Q2846 -31 2808 -12Q2771 8 2721 8ZM2740 -127Q2770 -127 2794 -142Q2818 -157 2832 -182Q2847 -207 2847 -239Q2847 -271 2833 -296Q2819 -321 2794 -336Q2770 -351 2739 -351Q2709 -351 2684 -337Q2660 -322 2646 -297Q2631 -271 2631 -239Q2631 -207 2646 -182Q2660 -157 2685 -142Q2711 -127 2740 -127ZM2919 9Q2887 9 2872 -1Q2857 -11 2852 -34V-644Q2852 -662 2854 -678Q2857 -694 2871 -704Q2885 -714 2918 -714Q2951 -714 2966 -704Q2980 -695 2983 -679Q2987 -663 2987 -645V-61Q2987 -43 2984 -27Q2980 -11 2966 -1Q2952 9 2919 9ZM3157 10Q3124 10 3109 0Q3095 -10 3092 -26Q3088 -42 3088 -60V-418Q3088 -436 3092 -452Q3095 -468 3110 -477Q3125 -487 3158 -487Q3191 -487 3205 -477Q3219 -467 3223 -451Q3226 -435 3226 -416V-59Q3226 -41 3223 -25Q3219 -9 3205 0Q3190 10 3157 10ZM3157 -569Q3123 -569 3107 -579Q3092 -589 3089 -606Q3085 -623 3085 -642Q3085 -662 3089 -678Q3093 -694 3108 -704Q3124 -714 3158 -714Q3192 -714 3207 -703Q3222 -693 3225 -677Q3229 -660 3229 -640Q3229 -622 3225 -605Q3222 -588 3207 -579Q3192 -569 3157 -569ZM3579 10Q3529 10 3493 -1Q3456 -12 3433 -34Q3410 -56 3399 -91Q3388 -125 3388 -173V-586Q3388 -605 3392 -620Q3395 -635 3410 -645Q3424 -654 3457 -654Q3489 -654 3504 -644Q3519 -634 3522 -619Q3526 -603 3526 -585V-178Q3526 -160 3529 -149Q3532 -138 3538 -132Q3544 -126 3554 -124Q3564 -122 3579 -122Q3600 -122 3616 -118Q3631 -115 3640 -102Q3648 -88 3648 -59Q3648 -26 3638 -11Q3628 3 3612 7Q3596 10 3579 10ZM3353 -479 3460 -478 3598 -482Q3617 -482 3632 -479Q3648 -475 3658 -461Q3667 -446 3667 -413Q3667 -382 3658 -367Q3648 -353 3633 -348Q3617 -344 3598 -344L3467 -347L3350 -346Q3322 -348 3311 -363Q3301 -378 3301 -414Q3301 -447 3314 -463Q3326 -479 3353 -479Z"/><g transform="translate(3989 -240) scale(2.71)"><circle r="91" fill="#FFC93C" stroke="currentColor" stroke-width="18"/><g transform="scale(.9)"><g fill="none" stroke="#4A2C0A" stroke-width="13" stroke-linecap="round"><path d="M-32 16Q0 46 32 16"/></g><circle cx="-31" cy="-18" r="11.5" fill="#4A2C0A"/><circle cx="31" cy="-18" r="11.5" fill="#4A2C0A"/></g></g></svg></h1><button class="nav" id="ojo" aria-pressed="false" aria-label="Ocultar montos"></button></div>
+<div class="hd"><span></span><h1><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cuidadito" viewBox="26 -722 4240 770"><path fill="currentColor" d="M289 13Q243 13 197 -4Q152 -20 114 -53Q77 -85 54 -132Q32 -179 32 -240Q32 -301 54 -347Q77 -394 114 -426Q151 -458 196 -475Q242 -491 287 -491Q323 -491 353 -482Q384 -473 405 -460Q427 -448 436 -436Q451 -424 463 -412Q474 -400 472 -381Q470 -370 464 -360Q459 -349 449 -338Q422 -303 394 -307Q381 -312 368 -320Q355 -327 343 -335Q331 -342 317 -347Q304 -352 287 -352Q254 -352 228 -338Q203 -323 188 -298Q174 -273 174 -239Q174 -206 188 -181Q203 -155 228 -141Q253 -126 285 -126Q302 -126 316 -130Q330 -134 341 -141Q352 -147 357 -152Q369 -160 379 -166Q389 -172 401 -172Q414 -172 427 -162Q441 -153 457 -132Q473 -113 475 -97Q477 -80 467 -65Q457 -51 437 -37Q427 -29 406 -17Q384 -5 354 4Q324 13 289 13ZM767 9Q721 9 681 -9Q642 -26 612 -58Q582 -90 566 -134Q550 -178 550 -231V-419Q550 -438 553 -453Q557 -469 571 -478Q586 -488 619 -488Q652 -488 667 -478Q681 -468 685 -453Q688 -437 688 -418V-230Q688 -199 699 -175Q710 -152 732 -140Q754 -127 785 -127Q817 -127 839 -140Q862 -153 874 -176Q887 -199 887 -230V-419Q887 -438 890 -454Q894 -469 909 -479Q923 -488 956 -488Q990 -488 1004 -478Q1018 -468 1021 -453Q1025 -437 1025 -418V-58Q1025 -40 1021 -25Q1018 -10 1003 -1Q989 9 956 9Q932 9 918 3Q904 -2 898 -11Q892 -19 890 -28Q889 -38 889 -45L900 -63Q895 -57 885 -45Q874 -34 857 -21Q840 -9 818 0Q795 9 767 9ZM1192 10Q1159 10 1144 0Q1130 -10 1127 -26Q1123 -42 1123 -60V-418Q1123 -436 1127 -452Q1130 -468 1145 -477Q1160 -487 1193 -487Q1226 -487 1240 -477Q1254 -467 1258 -451Q1261 -435 1261 -416V-59Q1261 -41 1258 -25Q1254 -9 1240 0Q1225 10 1192 10ZM1192 -569Q1158 -569 1142 -579Q1127 -589 1124 -606Q1120 -623 1120 -642Q1120 -662 1124 -678Q1128 -694 1143 -704Q1159 -714 1193 -714Q1227 -714 1242 -703Q1257 -693 1260 -677Q1264 -660 1264 -640Q1264 -622 1260 -605Q1257 -588 1242 -579Q1227 -569 1192 -569ZM1575 8Q1530 8 1489 -11Q1448 -30 1416 -64Q1384 -99 1366 -144Q1348 -190 1348 -241Q1348 -291 1366 -335Q1384 -380 1416 -414Q1448 -448 1489 -468Q1531 -487 1575 -487Q1624 -487 1661 -468Q1698 -449 1723 -415Q1749 -381 1762 -336Q1775 -291 1776 -241Q1776 -191 1764 -146Q1751 -101 1725 -66Q1700 -31 1662 -12Q1625 8 1575 8ZM1594 -127Q1624 -127 1648 -142Q1672 -157 1686 -182Q1701 -207 1701 -239Q1701 -271 1687 -296Q1673 -321 1648 -336Q1624 -351 1593 -351Q1563 -351 1538 -337Q1514 -322 1500 -297Q1485 -271 1485 -239Q1485 -207 1500 -182Q1514 -157 1539 -142Q1565 -127 1594 -127ZM1773 9Q1741 9 1726 -1Q1711 -11 1706 -34V-644Q1706 -662 1708 -678Q1711 -694 1725 -704Q1739 -714 1772 -714Q1805 -714 1820 -704Q1834 -695 1837 -679Q1841 -663 1841 -645V-61Q1841 -43 1838 -27Q1834 -11 1820 -1Q1806 9 1773 9ZM2346 8Q2312 8 2296 -4Q2280 -16 2280 -35L2289 -59Q2282 -48 2264 -32Q2247 -16 2218 -4Q2189 8 2148 8Q2101 8 2060 -11Q2018 -31 1986 -66Q1954 -101 1936 -146Q1917 -191 1917 -241Q1917 -290 1936 -334Q1954 -378 1987 -413Q2019 -447 2061 -467Q2102 -487 2148 -487Q2186 -487 2213 -476Q2240 -465 2259 -450Q2277 -435 2288 -420L2280 -440Q2280 -463 2296 -475Q2312 -487 2347 -487Q2380 -487 2394 -477Q2408 -467 2411 -451Q2415 -435 2415 -415V-62Q2415 -44 2411 -27Q2408 -11 2394 -1Q2380 8 2346 8ZM2168 -127Q2197 -127 2221 -143Q2244 -158 2259 -183Q2273 -208 2273 -240Q2273 -273 2258 -298Q2244 -323 2220 -338Q2195 -352 2166 -352Q2134 -352 2109 -337Q2084 -322 2069 -296Q2054 -271 2054 -238Q2054 -207 2069 -182Q2084 -157 2110 -142Q2136 -127 2168 -127ZM2721 8Q2676 8 2635 -11Q2594 -30 2562 -64Q2530 -99 2512 -144Q2494 -190 2494 -241Q2494 -291 2512 -335Q2530 -380 2562 -414Q2594 -448 2635 -468Q2677 -487 2721 -487Q2770 -487 2807 -468Q2844 -449 2869 -415Q2895 -381 2908 -336Q2921 -291 2922 -241Q2922 -191 2910 -146Q2897 -101 2871 -66Q2846 -31 2808 -12Q2771 8 2721 8ZM2740 -127Q2770 -127 2794 -142Q2818 -157 2832 -182Q2847 -207 2847 -239Q2847 -271 2833 -296Q2819 -321 2794 -336Q2770 -351 2739 -351Q2709 -351 2684 -337Q2660 -322 2646 -297Q2631 -271 2631 -239Q2631 -207 2646 -182Q2660 -157 2685 -142Q2711 -127 2740 -127ZM2919 9Q2887 9 2872 -1Q2857 -11 2852 -34V-644Q2852 -662 2854 -678Q2857 -694 2871 -704Q2885 -714 2918 -714Q2951 -714 2966 -704Q2980 -695 2983 -679Q2987 -663 2987 -645V-61Q2987 -43 2984 -27Q2980 -11 2966 -1Q2952 9 2919 9ZM3157 10Q3124 10 3109 0Q3095 -10 3092 -26Q3088 -42 3088 -60V-418Q3088 -436 3092 -452Q3095 -468 3110 -477Q3125 -487 3158 -487Q3191 -487 3205 -477Q3219 -467 3223 -451Q3226 -435 3226 -416V-59Q3226 -41 3223 -25Q3219 -9 3205 0Q3190 10 3157 10ZM3157 -569Q3123 -569 3107 -579Q3092 -589 3089 -606Q3085 -623 3085 -642Q3085 -662 3089 -678Q3093 -694 3108 -704Q3124 -714 3158 -714Q3192 -714 3207 -703Q3222 -693 3225 -677Q3229 -660 3229 -640Q3229 -622 3225 -605Q3222 -588 3207 -579Q3192 -569 3157 -569ZM3579 10Q3529 10 3493 -1Q3456 -12 3433 -34Q3410 -56 3399 -91Q3388 -125 3388 -173V-586Q3388 -605 3392 -620Q3395 -635 3410 -645Q3424 -654 3457 -654Q3489 -654 3504 -644Q3519 -634 3522 -619Q3526 -603 3526 -585V-178Q3526 -160 3529 -149Q3532 -138 3538 -132Q3544 -126 3554 -124Q3564 -122 3579 -122Q3600 -122 3616 -118Q3631 -115 3640 -102Q3648 -88 3648 -59Q3648 -26 3638 -11Q3628 3 3612 7Q3596 10 3579 10ZM3353 -479 3460 -478 3598 -482Q3617 -482 3632 -479Q3648 -475 3658 -461Q3667 -446 3667 -413Q3667 -382 3658 -367Q3648 -353 3633 -348Q3617 -344 3598 -344L3467 -347L3350 -346Q3322 -348 3311 -363Q3301 -378 3301 -414Q3301 -447 3314 -463Q3326 -479 3353 -479Z"/><g transform="translate(3989 -240) scale(2.71)"><circle r="91" fill="#FFC93C" stroke="currentColor" stroke-width="18"/><g transform="scale(.9)"><g fill="none" stroke="#4A2C0A" stroke-width="13" stroke-linecap="round"><path d="M-32 16Q0 46 32 16"/></g><circle cx="-31" cy="-18" r="11.5" fill="#4A2C0A"/><circle cx="31" cy="-18" r="11.5" fill="#4A2C0A"/></g></g></svg></h1><span></span></div>
 <div class="left">
 <div class="total"><div class="par" id="par"><button id="tengo" hidden><span class="lb">Tengo</span><span class="big" id="tsum"></span></button><div aria-live="polite"><div id="lab" class="lb">Cargando tus datos</div><div id="sum" class="big">…</div><div id="usd"></div></div></div><p id="dia" hidden></p><p id="left" hidden></p><button id="vpl" hidden>Ver mi plan</button><div id="out"></div></div>
 <div id="aviso" role="status" hidden><button></button><button class="nav" aria-label="Descartar aviso">✕</button></div>
@@ -347,7 +350,7 @@ body{--rail:188px}main{padding:calc(22px + var(--arr)) 26px 28px}#t-ini{grid-tem
 <button class="op" id="bxls"><span>Exportar a Excel<small>Todo lo cargado hasta este mes</small></span></button><button class="op" id="bsave"><span>Guardar copia<small>Por si perdés o cambiás el teléfono</small></span></button><button class="op" id="brest"><span>Restaurar copia<small>Trae los datos de una copia guardada</small></span></button><p id="bmsg" role="status" class="hint" style="margin-top:8px"></p><input type="file" id="bfile" accept=".json,application/json" hidden></div>
 <div class="card lst"><div class="ch"><h2>Ayuda</h2></div><button class="op" id="oay"><span>Cómo se usa Cuidadito<small>Paso a paso, con dibujos</small></span></button><button class="op" id="opa" hidden><span>Pasarle Cuidadito a alguien<small>Le mandás el link por WhatsApp o por donde quieras</small></span></button></div></section>
 </main>
-<nav id="bar" aria-label="Secciones"><button data-t="ini" aria-current="page"><i data-i="house"></i>Inicio</button><button data-t="pan"><i data-i="layout-dashboard"></i>Panel</button><button data-t="mes"><i data-i="table-2"></i>Meses</button><button data-t="mas" id="bmas" aria-label="Registrar"><i data-i="plus"></i></button><button data-t="ale"><i data-i="bell"></i>Alertas<b id="bn" hidden></b></button><button data-t="per"><i data-i="user-round"></i>Perfil</button></nav>
+<nav id="bar" aria-label="Secciones"><button data-t="ini" aria-current="page"><i data-i="house"></i>Inicio</button><button data-t="pan"><i data-i="layout-dashboard"></i>Panel</button><button data-t="mes"><i data-i="table-2"></i>Meses</button><button data-t="mas" id="bmas" aria-label="Registrar"><i data-i="plus"></i></button><button data-t="ale"><i data-i="bell"></i>Alertas<b id="bn" hidden></b></button><button data-t="per"><i data-i="user-round"></i>Perfil</button><button class="ojo" id="ojoc"></button></nav>
 <div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
 
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate>
@@ -511,7 +514,7 @@ else idb('readonly',s=>s.get('ultima')).then(d=>{if(!d||typeof d!=='object')retu
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator){
   // Busca versiones nuevas al abrir y al volver a la app. Si ya la estás usando, espera a la próxima vez que vuelvas para no cortarte
-  const sw=navigator.serviceWorker,V='3a710793';let habia=!!sw.controller,nueva=false,toco=false;
+  const sw=navigator.serviceWorker,V='f2b54d26';let habia=!!sw.controller,nueva=false,toco=false;
   const recargar=()=>{if(nueva&&!document.querySelector('dialog[open]')){nueva=false;location.reload()}};
   addEventListener('pointerdown',()=>toco=true,{once:true,capture:true});
   sw.addEventListener('controllerchange',()=>{const h=habia;habia=true;if(h)sw.controller?.postMessage('version')});
@@ -755,7 +758,7 @@ const days=(a,b)=>Math.round((Date.UTC(+b.slice(0,4),b.slice(5,7)-1,+b.slice(8))
 let aj=ajustar({});
 // Los formatos de número se crean una sola vez: hacerlo en cada monto era lo más lento de toda la app
 const NF=[0,2].map(d=>new Intl.NumberFormat('es-AR',{minimumFractionDigits:d,maximumFractionDigits:2}));
-const money=(n,c)=>aj.oculto?(c==='USD'?'US$':'$')+' ••••':(n<0?'-':'')+(c==='USD'?'US$ ':'$')+NF[Math.round(n*100)%100?1:0].format(Math.abs(n));
+const money=(n,c)=>aj.oculto?(c==='USD'?'US$':'$')+'\u00a0••••':(n<0?'-':'')+(c==='USD'?'US$ ':'$')+NF[Math.round(n*100)%100?1:0].format(Math.abs(n));
 const parse=s=>{s=s.replace(/[^\d.,]/g,'');if(s.includes(',')&&s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(','))s=s.replace(/,/g,'');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return s&&isFinite(s)&&s<1e11?Math.round(s*100)/100:NaN};
 
 let items=[],col=null,ready=false,quieto=false,M=idx(today()),sel=null,edit=null,flipping=false;
@@ -910,14 +913,13 @@ window.irA=t=>{if(t!==tab)ir(t)};
 const ancha=matchMedia('(min-width:1240px)');bajita=matchMedia('(min-width:1240px) and (max-height:700px)');for(const q of[ancha,bajita])q.addEventListener?.('change',()=>draw());{const l=document.createElement('div');l.className='lg';l.ariaHidden=true;l.append(document.querySelector('.hd svg').cloneNode(true));$('bar').prepend(l)}
 $('bar').onclick=e=>{const b=e.target.closest('[data-t]');if(b)ir(b.dataset.t,b.dataset.t==='mas')};$('cancelar').onclick=()=>ir(antes);
 function draw(){
-  mem={};if(tab==='ini')dibIni();if(!ready)return;
+  mem={};pintarOjos();if(tab==='ini')dibIni();if(!ready)return;
   if(tab!=='ini')({pan:dibPan,mes:dibMes,mas:dibMas,ale:dibAle,per:dibPer})[tab]();
   const n=unicos(porPagar(1))+porConfirmar().length;$('bn').hidden=!n;$('bn').textContent=n>9?'9+':n;if(window.respaldo)try{(n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.())?.catch(()=>{})}catch{}$('bar').querySelector('[data-t=ale]').setAttribute('aria-label',n?`Alertas, ${pl(n,'pendiente','pendientes')}`:'Alertas');
   for(const d in vivos)if($(d).open)vivos[d]();
 }
 function dibIni(){
   if(!flipping)$('base').innerHTML=sheet(M);
-  $('ojo').innerHTML=svg(aj.oculto?'eye-off':'eye',22);$('ojo').setAttribute('aria-pressed',!!aj.oculto);
   if(!ready)return;
   const now=idx(today()),l=month(M),old=M===now?late():[],pend=l.filter(o=>!o.paid),done=l.filter(o=>o.paid),nm=MES[M%12];
   const s=add(M<now?l:pend.concat(old)),big=s.ARS||!s.USD;
@@ -1376,7 +1378,7 @@ function tarjeta(t){
     const an=!m&&!o.q&&!o.ant?anotado(o,usados,1):null;if(an)usados.add(an.id);
     return{...o,...sn,t:1,m,an,cat:an?.cat&&an.cat!=='otr'?an.cat:o.ant||/^(plan v|financiaci)/i.test(o.name)?'tar':catDe(sn.name),on:o.ant?!hay:!m||!!(o.q&&m.est)}}).sort((x,y)=>x.date<y.date?1:-1);
   const s=c=>t.l.filter(o=>o.cur===c).reduce((a,o)=>a+o.a,0),A=Math.round(s('ARS')*100)/100;
-  mostrar(t.l.length,`${t.marca}. ${both({ARS:A,USD:s('USD')})} en total.${!t.total?'':t.dva&&Math.abs(t.total-A+t.dva)<=1?` Coincide con el total del resumen, que descuenta ${money(t.dva,'ARS')} de ${t.dev===1?'una devolución':'devoluciones'}.`:Math.abs(t.total-A)<=1?' Coincide con el total del resumen.':` El resumen dice ${money(t.total,'ARS')}: puede incluir saldo anterior o descuentos. Revisá que no falte nada.`}${t.dev&&!(t.dva&&t.total&&Math.abs(t.total-A+t.dva)<=1)?` Dejé afuera ${t.dev===1?'una devolución':t.dev+' devoluciones'} sin compra a la que restarla.`:''}`);
+  mostrar(t.l.length,()=>`${t.marca}. ${both({ARS:A,USD:s('USD')})} en total.${!t.total?'':t.dva&&Math.abs(t.total-A+t.dva)<=1?` Coincide con el total del resumen, que descuenta ${money(t.dva,'ARS')} de ${t.dev===1?'una devolución':'devoluciones'}.`:Math.abs(t.total-A)<=1?' Coincide con el total del resumen.':` El resumen dice ${money(t.total,'ARS')}: puede incluir saldo anterior o descuentos. Revisá que no falte nada.`}${t.dev&&!(t.dva&&t.total&&Math.abs(t.total-A+t.dva)<=1)?` Dejé afuera ${t.dev===1?'una devolución':t.dev+' devoluciones'} sin compra a la que restarla.`:''}`);
   $('tvw').hidden=$('tpw').hidden=false;$('tv').value=t.vto||'';$('tp').checked=!!t.vto&&t.vto<today();
 }
 let found=[];
@@ -1399,13 +1401,13 @@ function preview(rows,c){tj=null;cta=c||null;const todas=rows;
     const sn=suNombre(cta?corto(o.name):o.name);
     return{...o,...sn,v,y,pr,an,cat:catDe(sn.name),on:!y&&!pr&&!an&&!/reserva|inversion|plazo fijo|pago (de )?(tu |la )?tarjeta|fondo comun|entre cuentas|cuenta propia/.test(nm)};
   });
-  let x='';if(cta){const s=Math.round(readRows(rows).reduce((a,o)=>a+(o.cur==='ARS'?o.a:0),0)*100)/100,d=Math.round(todas.filter(r=>/^devoluci/.test(plain(r[1]))).reduce((a,r)=>a+Math.abs(toNum(r[2])),0)*100)/100;x=cta.salidas&&Math.abs(cta.salidas-s-d)<1?`Coincide con las salidas del resumen (${money(cta.salidas,'ARS')}${d?`, y ${money(d,'ARS')} te los devolvieron`:''}).`:cta.salidas?`El resumen dice que salieron ${money(cta.salidas,'ARS')} y leí ${money(s,'ARS')}. Revisá que no falte nada.`:''}
-  else if(todas.cortes!=null)x=todas.cortes?'Ojo: el saldo no cierra, así que puede faltar algún movimiento. Compará con tu resumen.':'El saldo cierra: están todos los movimientos.';
+  let x='';if(cta){const s=Math.round(readRows(rows).reduce((a,o)=>a+(o.cur==='ARS'?o.a:0),0)*100)/100,d=Math.round(todas.filter(r=>/^devoluci/.test(plain(r[1]))).reduce((a,r)=>a+Math.abs(toNum(r[2])),0)*100)/100;x=()=>cta.salidas&&Math.abs(cta.salidas-s-d)<1?`Coincide con las salidas del resumen (${money(cta.salidas,'ARS')}${d?`, y ${money(d,'ARS')} te los devolvieron`:''}).`:cta.salidas?`El resumen dice que salieron ${money(cta.salidas,'ARS')} y leí ${money(s,'ARS')}. Revisá que no falte nada.`:''}
+  else if(todas.cortes!=null)x=()=>todas.cortes?'Ojo: el saldo no cierra, así que puede faltar algún movimiento. Compará con tu resumen.':'El saldo cierra: están todos los movimientos.';
   mostrar(all.length,x);
 }
 const corto=n=>n.replace(/^pago de cuota /i,'Cuota de ').replace(/^(pago en tienda f[ií]sica|pago con qr|pago de servicio|pago)\s+(?=\S)/i,'').replace(/^transferencia enviada\s+(?=\S)/i,'Transferencia a ').replace(/^RAPPI ARG SAS$/i,'Rappi').replace(/^CABIFY SA$/i,'Cabify').replace(/^GRUPO FARMACITY$/i,'Farmacity');
-function mostrar(todos,extra){
-  $('i1').hidden=$('i3').hidden=$('iman').hidden=true;$('i2').hidden=false;$('ierr').hidden=true;const dup=todos-found.length;
+function mostrar(todos,ex){
+  mostrar.u=[todos,ex];const extra=ex&&ex();  $('i1').hidden=$('i3').hidden=$('iman').hidden=true;$('i2').hidden=false;$('ierr').hidden=true;const dup=todos-found.length;
   $('isum').textContent=(found.length?found.length===1?"1 gasto nuevo.":`${found.length} gastos nuevos.`:'No hay gastos nuevos.')+(dup?dup===1?" 1 ya estaba cargado.":` ${dup} ya estaban cargados.`:'')+(extra?' '+extra:'')+(!tj&&found.some(o=>!o.on)?' Dejé sin marcar lo que ya habías anotado o pagado, los pagos de tarjeta y los movimientos entre tus cuentas, para no contarlos dos veces.':'');
   $('ilist').innerHTML=found.map((o,i)=>`<label class="im"><input type="checkbox" data-i="${i}" id="im${i}" ${o.on?'checked':''}>${icon({name:o.name,cat:o.cat})}<span class="t"><strong>${esc(o.name)}</strong><span>${+o.date.slice(8)} ${MES[idx(o.date)%12].slice(0,3)} ${o.date.slice(0,4)}, ${o.t&&o.q?`cuota ${o.q[0]} de ${o.q[1]}${o.m?', ya estaba: le pongo la fecha':''}`:o.t&&o.m?'ya entró por el mail':o.an?o.t?'lo habías anotado: lo paso a la tarjeta':'ya lo anotaste: '+esc(o.an.name):o.y?'ya está pagado: '+esc(o.y.it.name):o.pr?'es una transferencia a tu nombre':o.dv?`con ${money(o.dv,o.cur)} que te devolvieron`:o.v?'paga el vencimiento de '+esc(o.v.it.name):CATS[o.cat][0].replace('Suscrip.','Suscripciones')}</span></span><span class="amt">${money(o.a,o.cur)}</span></label>`).join('');cnt();
 }
@@ -1630,7 +1632,7 @@ function cobre(o){if(o.it.varia)return cobrar(o.it,o.key);pay(o.it.id,o.key,true
 // Al poner cuánta plata hay, pregunta si ya incluye un cobro sin marcar, así no se suma dos veces
 let yi=[];const enLista=i=>$('tinc').querySelector(`[data-in="${i}"]`);
 function incluye(ini){
-  if(ini){yi=cobrosCerca().slice(0,3).map(o=>({o,t:0}));$('tinc').innerHTML=yi.map(({o},i)=>`<label class="sw"><span>Ya incluye ${esc(suyo(o.it))}<small>${money(o.amount,'ARS')}, ${o.date>today()?'lo cobrás':o.date===today()?'lo cobrás hoy':'era'}${o.date===today()?'':` el ${corta(o.date)}`}</small></span><input type="checkbox" data-in="${i}"></label>`).join('')}
+  if(ini){if(ini!==2)yi=cobrosCerca().slice(0,3).map(o=>({o,t:0}));$('tinc').innerHTML=yi.map(({o},i)=>`<label class="sw"><span>Ya incluye ${esc(suyo(o.it))}<small>${money(o.amount,'ARS')}, ${o.date>today()?'lo cobrás':o.date===today()?'lo cobrás hoy':'era'}${o.date===today()?'':` el ${corta(o.date)}`}</small></span><input type="checkbox" data-in="${i}" ${ini===2&&enLista(i)?.checked?'checked':''}></label>`).join('')}
   let r=(parse($('ta').value)||0)-Math.max(0,tengo()||0);yi.forEach((y,i)=>{const c=enLista(i);if(!y.t)c.checked=r>=y.o.amount*.5;if(c.checked)r-=y.o.amount});
 }
 // Lo que queda por día hasta el próximo cobro (o fin de mes). Es la misma cuenta que “Mi plan”, así el Inicio, el Panel y el plan dicen lo mismo
@@ -1849,7 +1851,19 @@ function dibPer(){
 $('osu').onclick=()=>cargarSueldo();$('obt').onclick=()=>{$('ore').click();$('bmed').scrollIntoView({block:'center'})};$('oim').onclick=()=>$('imp').click();
 $('t-per').onchange=e=>{const i=e.target,id=i.id;if(i.name!=='tema'&&!['ooc','odi','odo','ofo','oho'].includes(id))return;const v=parse(i.value||'');
   aj=ajustar(i.name==='tema'?{tema:i.value}:id==='ooc'?{oculto:i.checked}:id==='odi'?{dividir:i.checked}:id==='odo'?{dolar:v>0&&v<1e6?v:null}:id==='oho'?{horas:v>0&&v<=112?v:null}:{fondo:i.checked});draw();guardarAj()};
-$('ojo').onclick=()=>{aj=ajustar({oculto:!aj.oculto});draw();guardarAj();toast(aj.oculto?'Montos ocultos':'Montos a la vista')};
+// ---- Tapar los montos, desde cualquier página o ventana. Cada aparato lo recuerda por su cuenta: en la oficina se tapa la compu y el celular sigue igual
+for(const d of['dlg','rdlg','hdlg','ndlg','odlg','edlg','pdlg','xdlg','jdlg','kdlg','qdlg','dos_dlg','sal_dlg','ldlg','ydlg','zdlg','wdlg','vdlg','recdlg','hxdlg','gdlg','tdlg','idlg']){const b=document.createElement('button');b.type='button';b.className='nav ojo';$(d).querySelector('.dh>.nav:last-child').before(b)}
+function pintarOjos(){for(const b of document.querySelectorAll('.ojo')){b.innerHTML=svg(aj.oculto?'eye-off':'eye',22)+(b.id==='ojoc'?`<span>${aj.oculto?'Mostrar':'Ocultar'}<em> montos</em></span>`:'');b.ariaLabel=b.title=aj.oculto?'Mostrar montos':'Ocultar montos'}}
+// Cómo se vuelve a dibujar cada ventana abierta. Lo que se estaba escribiendo queda como estaba
+const REHACER={dlg:()=>sync(),rdlg:()=>{if(!$('rok').hidden)leerDicho()},edlg:()=>clasificar(),pdlg:()=>puedo(),xdlg:()=>cierre(cierre.m),jdlg:()=>verPlan(),kdlg:()=>viene(),qdlg:()=>inflacion(),sal_dlg:()=>dibSalir(),ldlg:()=>verRes(),ydlg:()=>radio(radio.id),wdlg:()=>anio(),vdlg:()=>vc&&verCobro(),recdlg:()=>dibRecibo(),gdlg:()=>verMeta(),tdlg:()=>incluye(2),idlg:()=>{if(!$('i2').hidden)mostrar(...mostrar.u)}};
+function tapar(x){
+  aj=ajustar({oculto:x});draw();
+  for(const d of[...document.querySelectorAll('dialog[open]')])if(REHACER[d.id]){const y=d.scrollTop,v=[...d.querySelectorAll('input:not([type=file]),select,textarea')].filter(e=>e.id).map(e=>[e.id,e.value,e.checked]);REHACER[d.id]();
+    for(const[i,a,c]of v){const e=$(i);if(!e)continue;if(e.type==='checkbox'||e.type==='radio')e.checked=c;else if(e.value!==a){e.value=a;if(e.type==='range')e.oninput?.()}}d.scrollTop=y}
+  pintarOjos();guardarAj();toast(x?'Montos ocultos':'Montos a la vista')}
+document.addEventListener('click',e=>{if(e.target.closest?.('.ojo')){e.preventDefault();tapar(!aj.oculto)}});
+// Tapado, un monto ya cargado se ve con puntitos, y recién se muestra si lo estás cambiando
+document.addEventListener('input',e=>e.target.classList?.add('ve'),true);document.addEventListener('focusout',e=>e.target.classList?.remove('ve'),true);
 // ---- La guía
 // Cada tema son tres pasos, y cada paso tiene dibujada la pantalla con el dedo donde se toca. Los datos son inventados
 let gp=-1,gs=0,gtm=0,gseg='',gv=null;try{gv=JSON.parse(localStorage.getItem('pesito-guia'))}catch{}
@@ -1967,7 +1981,7 @@ function verRes(){
 $('ors').onclick=verRes;
 $('lb').onclick=e=>{const b=e.target.closest('[data-r]');if(b){$('ldlg').close();radio(b.dataset.r)}};
 const deRes=r=>r.tipo==='cuenta'?items.filter(i=>i.res===r.id).map(i=>occ(i,idx(i.date))).filter(Boolean):crudo(idx(r.f)).filter(o=>o.it.tj===r.marca&&!o.it.prov&&o.date===r.f);
-function radio(id){
+function radio(id){radio.id=id;
   const r=ress.find(x=>x.id===id);if(!r){setTimeout(()=>ress.some(x=>x.id===id)&&radio(id),400);return}
   const l=deRes(r),P=l.filter(o=>o.it.cur!=='USD'),tot=ars(P),pct=v=>Math.round(v/tot*100),g=Object.create(null),con=(a,b)=>`<div class="con"><strong>${a}</strong><span>${b}</span></div>`;let h='';
   $('ydlgt').textContent=titulo(r);
@@ -2052,7 +2066,8 @@ function verPromos(){
 $('ore').onclick=()=>{bd=today();verPromos();$('bdlg').showModal();$('bdlg').scrollTop=0};
 $('bdias').onclick=e=>{const b=e.target.closest('[data-bd]');if(b){bd=b.dataset.bd;verPromos()}};
 $('bmed').onclick=e=>{const b=e.target.closest('[data-bm]');if(!b)return;const x=b.dataset.bm,m=usa();aj=ajustar({medios:m.includes(x)?m.filter(y=>y!==x):[...m,x]});verPromos();guardarAj()};
-const guardarAj=()=>{if(col)quiet(save('_ajustes',()=>col.doc('_ajustes').set({tema:aj.tema||'oscuro',oculto:!!aj.oculto,dividir:!!aj.dividir,fondo:aj.fondo!==false,horas:aj.horas||null,dolar:aj.dolar||null,medios:aj.medios||null,...(aj.dos&&{dos:aj.dos}),...(aj.avisos!=null&&{avisos:aj.avisos})})))};
+// ocu: lo que dice la cuenta, que decide si los avisos con la app cerrada llevan montos. Una compu que no recibe avisos no lo cambia
+let ocu=null;const ajeno=()=>{const e=window.nube?.estado();return!!e?.mail&&!e.avisos&&compu()&&ocu!==null},guardarAj=()=>{if(col)quiet(save('_ajustes',()=>col.doc('_ajustes').set({tema:aj.tema||'oscuro',oculto:ajeno()?ocu:!!aj.oculto,dividir:!!aj.dividir,fondo:aj.fondo!==false,horas:aj.horas||null,dolar:aj.dolar||null,medios:aj.medios||null,...(aj.dos&&{dos:aj.dos}),...(aj.avisos!=null&&{avisos:aj.avisos})})))};
 // Horas de trabajo: sueldo mensual dividido las horas del mes (semana x 52 / 12). El aguinaldo y otros cobros sueltos no cuentan
 // ---- Cargar hablando: "cinco lucas en el kiosco"
 const NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintiuna:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,doscientas:200,trescientos:300,trescientas:300,cuatrocientos:400,cuatrocientas:400,quinientos:500,quinientas:500,seiscientos:600,seiscientas:600,setecientos:700,setecientas:700,ochocientos:800,ochocientas:800,novecientos:900,novecientas:900,medio:.5,media:.5};
@@ -2163,7 +2178,7 @@ function inflacion(){
   if(sup.length>1){const b=sup[0],a=sup[sup.length-1],i=ipc(a.m,b.m);if(i)h+=`<div class="con"><strong>En el súper gastaste ${b.s>=a.s?pc(b.s/a.s)+' más':num((1-b.s/a.s)*100)+'% menos'}</strong><span>De ${MES[a.m%12]} a ${MES[b.m%12]}, con ${pc(i)} de inflación. Puede ser por precio o porque compraste distinto.</span></div>`}
   const ms=[];for(let m=ult-5;m<=ult;m++)ms.push([m,IPC.m[ymk(m)]]);const mx=Math.max(...ms.map(x=>x[1]||0)),y=Math.floor(ult/12),ac=ipc(y*12-1,ult);
   h+=`<h3>La inflación oficial</h3>${ac?`<p class="hint">En ${y} lleva ${pc(ac)}, hasta ${MES[ult%12]}.</p>`:''}`+ms.map(([m,v])=>`<div class="cat"><span>${cap(MES[m%12])}</span><span class="amt">${num(v)}%</span><div><i style="width:${v/mx*100}%;background:var(--ink)"></i></div></div>`).join('')+`<p class="hint" style="margin-top:12px">Fuente: <a style="color:inherit" href="${esc(IPC.link)}" target="_blank" rel="noopener">${esc(IPC.fuente)}</a>. Mide un promedio del país, no tus compras.</p>`;
-  $('qb').innerHTML=h;$('qdlg').showModal();$('qdlg').scrollTop=0;
+  $('qb').innerHTML=h;if(!$('qdlg').open)$('qdlg').showModal();$('qdlg').scrollTop=0;
 }
 $('oin').onclick=inflacion;
 // ---- Mi plan: de cobro a cobro, con un tope por semana que se corrige solo
@@ -2407,7 +2422,7 @@ let rcb=null;const DESC=.17;
 function verRecibo(sueldo,cur,usar){rcb={s:sueldo>0?sueldo:0,cur:cur||'ARS',usar};$('rec_f').reset();dibRecibo();$('recdlg').showModal();$('recdlg').scrollTop=0}
 function dibRecibo(){
   const h=parse($('rec_h').value),m=parse($('rec_m').value),d=$('rec_f').elements.recp.value==='1',ok=h>0&&h<=300&&m>0,$$=x=>money(Math.round(x),rcb.cur),una=ok?m/h:0,mano=una*(1-DESC),v=r2(d?mano*.75:mano),nor=rcb.s*.0075,raro=ok&&nor&&(v>nor*2.5||v<nor*.4);
-  $('rec_c').textContent=`Horas extras ${d?100:50}%`;$('rec_n').textContent=h>0?num(h):d?5:10;$('rec_i').textContent=m>0?num(m,2):d?'60.000':'90.000';
+  $('rec_c').textContent=`Horas extras ${d?100:50}%`;$('rec_n').textContent=h>0?num(h):d?5:10;$('rec_i').textContent=m>0?aj.oculto?'••••':num(m,2):d?'60.000':'90.000';
   $('rec_h').placeholder=d?'5':'10';$('rec_m').placeholder=d?'60.000':'90.000';
   $('rec_r').innerHTML=!ok?'Poné esos dos números y te digo cuánto te queda por cada una.':`Cada una son ${$$(una)} en el recibo. Sin los descuentos te quedan unos <b>${$$(mano)}</b>${d?`, y unos <b>${$$(v)}</b> por las de día común`:`, y unos <b>${$$(v*4/3)}</b> si es domingo o feriado`}.${raro?` Es muy distinto a lo que sale con tu sueldo (${$$(nor)}): fijate si pusiste bien las horas.`:''}`;
   $('rec_ok').disabled=!ok;$('rec_ok').style.opacity=ok?'':.45;$('rec_ok').textContent=ok?`Usar ${$$(v)} por hora`:'Usar este valor';rcb.v=ok?v:0}
@@ -2468,7 +2483,7 @@ function cierre(q){
   // El mes que terminó. Si casi no hay nada cargado ahí, el mes en curso hasta hoy
   const now=idx(today()),lleno=m=>month(m).filter(o=>o.date<=today()).length>4||(m<now&&ingresos(m).length>0&&month(m).length>0),m=typeof q==='number'?q:lleno(now-1)||!lleno(now)?now-1:now,hoy=m===now,p=o=>ps(o.it,o.amount),$r=n=>money(Math.round(n),'ARS');
   const ya=o=>!hoy||o.date<=today()||o.paid,l=month(m).filter(ya),pr=month(m-1),nom=MES[m%12],ant=MES[(m+11)%12],sig=MES[(m+1)%12],s=suma(l),s0=suma(pr),inc=suma(ingresos(m).filter(o=>!hoy||o.paid));let h='';const con=(a,b)=>h+=`<div class="con"><strong>${a}</strong><span>${b}</span></div>`;
-  $('xdlgt').textContent=hoy?`${cap(nom)}, hasta hoy`:`Cierre de ${nom}`;
+  cierre.m=m;$('xdlgt').textContent=hoy?`${cap(nom)}, hasta hoy`:`Cierre de ${nom}`;
   if(!(s>0))h=`<p class="hint" style="margin-top:12px">No hay nada cargado en ${nom}. El cierre de ${sig} va a estar acá apenas termine el mes.</p>`;
   else{
     const cmp=s0&&!hoy?`${s>s0?'Gastaste':'Fue'} ${$r(Math.abs(s-s0))} ${s>s0?'más':'menos'} que en ${ant}.`:'';
@@ -2733,7 +2748,7 @@ window.agenda=()=>{
   const cor=n=>{const s=n.replace(/\s*\([^)]*\)/g,'').trim()||n;return s.length>36?s.slice(0,35).trim()+'…':s},nom=it=>it.tj?(MARCA.test(it.tj)||/^tarjeta/i.test(it.tj)?cor(it.tj):'Tarjeta '+cor(it.tj)):cor(it.name);
   // Las compras de una misma tarjeta son una sola cosa. Primero lo más caro
   const jun=l=>{const s=new Map();for(const o of l||[]){const k=o.it.tj?'t'+o.it.tj+o.date:o.it.id+o.key,x=s.get(k)||{n:nom(o.it),l:[],v:0};x.l.push(o);x.v+=ps(o.it,o.amount)||o.amount;s.set(k,x)}return[...s.values()].sort((a,b)=>b.v-a.v)};
-  const plata=l=>{if(aj.oculto)return'';const s=add(l.flatMap(x=>x.l));s.ARS=Math.round(s.ARS);return both(s)},vs=(l,a='vence',b='vencen')=>l.length>1||/^l[ao]s /.test(conArt(l[0].n))?b:a;
+  const plata=l=>{if(ocu??aj.oculto)return'';const s=add(l.flatMap(x=>x.l));s.ARS=Math.round(s.ARS);return both(s)},vs=(l,a='vence',b='vencen')=>l.length>1||/^l[ao]s /.test(conArt(l[0].n))?b:a;
   const lista=l=>y(l.length>3?[...l.slice(0,2).map(x=>x.n),`${l.length-2} más`]:l.map(x=>x.n)),arts=l=>y(l.map(x=>conArt(x.n))),total=(l,a)=>{const p=plata(l);return p?a+p:''};
   const entra=(l,s)=>l.length<3&&s.length<=37,frase=p=>p.filter(Boolean).reduce((s,x)=>s?s+(/[?…]$/.test(s)?' ':'. ')+x:x,'');
   for(const d in g){
@@ -2791,7 +2806,7 @@ async function start(h){
   col=db.collection('data/users/'+uid);
   col.onSnapshot(s=>{
     poner(s.docs.map(d=>({id:d.id,...d.data()})).filter(i=>/^\d{4}-\d\d-\d\d$/.test(i.date)&&typeof i.amount==='number'));
-    const oj=s.docs.find(d=>d.id==='_ajustes')?.data();if(oj)aj=ajustar(oj);
+    const oj=s.docs.find(d=>d.id==='_ajustes')?.data();if(oj){const{oculto:o,...x}=oj;ocu=!!o;aj=ajustar(window.nube&&aj.oculto!=null?x:oj)}
     const cs=JSON.stringify(s.docs.find(d=>d.id==='_cats')?.data()?.lista||{});if(cs!==propias){propias=cs;for(const k in CATS)if(k.startsWith('p_'))delete CATS[k];for(const[k,c]of Object.entries(JSON.parse(cs)))CATS[k]=[limpio(c.n),/^#\w{6}$/.test(c.c)?c.c:'#4a4a55',null,limpio(c.e)];pintarCats()}
     const mt=s.docs.find(d=>d.id==='_meta')?.data();meta=mt?.mes>0?mt:null;
     ress=s.docs.filter(d=>d.id.startsWith('_r_')).map(d=>({id:d.id,...d.data()})).filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.f)).sort((a,b)=>(a.f||'')<(b.f||'')?1:-1);
@@ -2980,7 +2995,7 @@ $('cu_b').addEventListener('click',async e=>{
 });
 $('cu_x').onclick=()=>$('cu_dlg').close();
 window.abrirCuenta=m=>ver(est.vencida?'volver':est.mail?m==='avisos'&&!est.avisos?m:'cuenta':m||'crear');$('cu_btn').onclick=()=>abrirCuenta();
-$('cu_ac').onchange=async()=>{if($('cu_ac').checked){$('cu_ac').checked=false;ver('avisos')}else{activos=false;pintar();await N.avisos.apagar();toast('No te aviso más en este celular')}};
+$('cu_ac').onchange=async()=>{if($('cu_ac').checked){$('cu_ac').checked=false;ver('avisos')}else{activos=false;pintar();await N.avisos.apagar();toast(aca('No te aviso más en este celular'))}};
 $('cu_ah').onchange=async()=>{const h=+$('cu_ah').value;await piezas.ajuste({avisos:h});N.sincronizar();toast(`Te aviso a las ${h}:00`)};
 // El link del mail para poner una clave nueva
 let rec=null;{const p=new URLSearchParams(location.hash.slice(1));if(p.get('type')==='recovery'&&p.get('access_token')){rec=Object.fromEntries(p);history.replaceState(history.state,'',location.pathname);ver('nueva')}else if(p.get('error_code')){history.replaceState(history.state,'',location.pathname);ver('olvido',{e:'Ese link ya no sirve. Pedí otro.'})}}
