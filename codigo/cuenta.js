@@ -4,7 +4,7 @@
 <script>
 {
 // Tu cuenta, los avisos y el ícono en el inicio. El motor está en nube.js
-const $=i=>document.getElementById(i),{svg,toast,esc}=piezas,N=window.nube,H=t=>{$('cu_b').innerHTML=t};
+const $=i=>document.getElementById(i),{svg,toast,esc}=piezas,N=window.nube,H=t=>{$('cu_b').innerHTML=aca(t)};
 const suelta=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,UA=navigator.userAgent,ios=/iPhone|iPad/.test(UA)||/Mac/.test(UA)&&navigator.maxTouchPoints>1,andro=/Android/.test(UA);
 
 // ---- El ícono en la pantalla de inicio
@@ -34,7 +34,7 @@ const comoVa=()=>est.vencida?['no','Hace falta que vuelvas a entrar']:est.error=
 $('cu_card').innerHTML='<div class="ch"><h2>Tu cuenta</h2></div><button class="op" id="cu_btn"><span></span></button><label class="sw" id="cu_aw" hidden><span>Avisos de vencimientos<small id="cu_as"></small></span><input type="checkbox" id="cu_ac"></label><label class="sw" id="cu_hw" hidden><span>A qué hora</span><select class="inp" id="cu_ah" style="text-align:left">'+HORAS.map(h=>`<option value="${h}">${h}:00</option>`).join('')+'</select></label>';
 let activos=false;
 function pintar(){
-  const s=$('cu_btn').firstChild,[c,t]=comoVa();
+  const s=$('cu_btn').firstChild,[c,t]=comoVa().map(aca);
   s.innerHTML=est.mail?`<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(est.mail)}</span><small><i class="punto ${c}"></i>${t}</small>`:'Guardá todo en la nube<small>Con tu mail y una clave, no perdés nada aunque cambies de teléfono</small>';
   $('cu_aw').hidden=!est.mail;$('cu_ac').checked=activos;$('cu_hw').hidden=!est.mail||!activos;const h=N.avisos.hora()??9;if(![...$('cu_ah').options].some(o=>+o.value===h))$('cu_ah').insertAdjacentHTML('beforeend',`<option value="${h}">${h}:00</option>`);$('cu_ah').value=h;
   $('cu_as').textContent=activos?'Te llegan aunque la app esté cerrada':'El día antes y el mismo día, aunque la app esté cerrada';
@@ -104,13 +104,13 @@ let rec=null;{const p=new URLSearchParams(location.hash.slice(1));if(p.get('type
 // Lo que se suma a Alertas
 window.masAlertas=n=>{const r=[],e=N?.estado(),T=new Date(),m=T.getFullYear()+'-'+T.getMonth();
   if(e?.vencida)r.push({k:'sesion|'+T.toDateString(),i:'cloud-off',t:'Volvé a entrar a tu cuenta',s:'Hace falta para seguir guardando en la nube',f:()=>abrirCuenta()});
-  else if(N&&!e.mail&&n>=5)r.push({k:'nube|'+m+(T.getDate()>15?'b':'a'),i:'cloud',t:'Guardá todo en la nube',s:'Tus datos están solo en este teléfono. Con tu mail quedan a salvo',f:()=>abrirCuenta()});
+  else if(N&&!e.mail&&n>=5)r.push({k:'nube|'+m+(T.getDate()>15?'b':'a'),i:'cloud',t:'Guardá todo en la nube',s:aca('Tus datos están solo en este teléfono. Con tu mail quedan a salvo'),f:()=>abrirCuenta()});
   if(!suelta&&(ios||andro)&&n>=3)r.push({k:'inicio|1',i:'smartphone',t:'Poné Cuidadito en tu inicio',s:'Queda con su ícono, como cualquier app',f:guia});
   return r};
 // Arriba de todo en el Inicio, si hay cosas cargadas y todavía no hay cuenta. Con ✕ se va por una semana
 const sinCuenta=n=>N&&!N.estado().mail&&n>=3;
 window.arriba=n=>{const d=Math.floor(Date.now()/864e5);let v=[];try{v=JSON.parse(localStorage.getItem('pesito-vistos')||'[]')}catch{}
-  const r=sinCuenta(n)&&!v.some(k=>k.startsWith('nube-ini|')&&d-k.slice(9)<7)?[{k:'nube-ini|'+d,t:'Guardá tus datos en la nube',s:'Hoy están solo en este teléfono. Si lo perdés o borrás la app, se pierden.',b:'Crear mi cuenta',f:()=>abrirCuenta('crear')}]:[];
+  const r=sinCuenta(n)&&!v.some(k=>k.startsWith('nube-ini|')&&d-k.slice(9)<7)?[{k:'nube-ini|'+d,t:'Guardá tus datos en la nube',s:aca('Hoy están solo en este teléfono. Si lo perdés o borrás la app, se pierden.'),b:'Crear mi cuenta',f:()=>abrirCuenta('crear')}]:[];
   if(!suelta&&(ios||andro)&&n>=3&&!v.includes('nube-ini|'+d))r.push({k:'inicio-ini',t:'Poné Cuidadito en tu inicio',s:'La abrís con un toque, como cualquier app.',b:bip?'Poner en mi inicio':'Mostrame cómo',f:guia});return r};
 // Debajo de los primeros pasos
 window.antes=n=>{const a=!suelta&&(ios||andro),b=N&&!N.estado().mail&&!($('aviso').dataset.k||'').startsWith('nube-ini');return a||b?`<div class="ini2">${a?'<button data-cu="inicio">Poner en mi inicio</button>':b?'<button data-cu="crear">Crear mi cuenta</button>':''}${b?'<button data-cu="entrar">Ya tengo cuenta</button>':''}</div>`:''};
