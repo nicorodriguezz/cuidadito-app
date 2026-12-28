@@ -148,14 +148,16 @@ const enB64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.
 const susc=async()=>{try{return await(await navigator.serviceWorker.getRegistration())?.pushManager?.getSubscription()||null}catch{return null}};
 const zona=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch{return null}};
 const horaAv=()=>{const h=tel.D()._ajustes?.avisos;return Number.isInteger(h)&&h>=0&&h<24?h:null}; // la hora vale para toda la cuenta
+// La pregunta de la noche: a las 21, solo si hoy no anotó nada. Se apaga en Perfil
+const nocheAv=()=>({noche:tel.D()._ajustes?.noche===false?null:21,anoto:window.anoto?.()||null});
 async function anotarTel(s,h){
-  const j=s.toJSON(),dias=window.agenda?.()||{};const r=await rpc('avisos',{p:{telefono:{extremo:s.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,nombre:/iPhone/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Computadora'},dias,hora:h,zona:zona()}});
-  con(e=>{e.n=s.endpoint;e.g=huella([h,dias])});return r}
+  const j=s.toJSON(),dias=window.agenda?.()||{},no=nocheAv();const r=await rpc('avisos',{p:{telefono:{extremo:s.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,nombre:/iPhone/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Computadora'},dias,...no,hora:h,zona:zona()}});
+  con(e=>{e.n=s.endpoint;e.g=huella([h,dias,no])});return r}
 async function agendar(){ // sube qué avisar cada día, solo si cambió
   if(!E||horaAv()===null||!window.agenda)return;
   if(E.n&&'Notification'in window&&Notification.permission==='granted'){const s=await susc();if(!s||s.endpoint!==E.n){const n=await suscribir().catch(e=>{if(e?.t)throw e;return null});if(n)return void await anotarTel(n,horaAv())}} // el celular cambió la suscripción
-  const h=horaAv(),dias=window.agenda(),g=huella([h,dias]);if(g===E.g)return;
-  await rpc('avisos',{p:{dias,hora:h,zona:zona()}});con(e=>{e.g=g})}
+  const h=horaAv(),dias=window.agenda(),no=nocheAv(),g=huella([h,dias,no]);if(g===E.g)return;
+  await rpc('avisos',{p:{dias,...no,hora:h,zona:zona()}});con(e=>{e.g=g})}
 async function suscribir(){
   const reg=await navigator.serviceWorker.ready,k=(await rpc('avisos',{p:{}})).llave;if(!k)throw falla('red');
   const v=await reg.pushManager.getSubscription();if(v){const a=v.options?.applicationServerKey;if(a&&!igual([...new Uint8Array(a)],[...enB64(k)]))await v.unsubscribe();else return v}

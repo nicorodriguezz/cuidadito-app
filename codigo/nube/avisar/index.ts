@@ -27,7 +27,7 @@ export async function cifrar(texto: string, p256dh: string, auth: string) {
 export async function firmar(extremo: string, publica: string, privada: string) {
   const u = de64(publica), jwk = { kty: 'EC', crv: 'P-256', x: b64(u.slice(1, 33)), y: b64(u.slice(33, 65)), d: privada };
   const k = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
-  const h = b64(te.encode('{"typ":"JWT","alg":"ES256"}')) + '.' + b64(te.encode(JSON.stringify({ aud: new URL(extremo).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: 'https://nicorodriguezz.github.io/pesito-app/' })));
+  const h = b64(te.encode('{"typ":"JWT","alg":"ES256"}')) + '.' + b64(te.encode(JSON.stringify({ aud: new URL(extremo).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: 'https://nicorodriguezz.github.io/cuidadito-app/' })));
   return `vapid t=${h}.${b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, te.encode(h)))}, k=${publica}`;
 }
 async function mandar(x: { extremo: string; p256dh: string; auth: string }, aviso: unknown, publica: string, privada: string) {
@@ -49,16 +49,17 @@ Deno.serve(async (r) => {
       await rpc('servidor_llaves', { publica: b64(await crypto.subtle.exportKey('raw', k.publicKey)), privada: (await crypto.subtle.exportKey('jwk', k.privateKey)).d });
       q = { ...await rpc('servidor_avisos', { clave }), lista: q.lista };
     }
-    const est = new Map<string, boolean>(), bajas: string[] = [], fallas: string[] = [];
+    const est = new Map<string, boolean>(), noche = new Map<string, boolean>(), bajas: string[] = [], fallas: string[] = [];
     for (let i = 0; i < q.lista.length; i += 20) {
-      await Promise.all(q.lista.slice(i, i + 20).map(async (x: { prueba?: boolean; usuario: string; aviso: unknown; extremo: string; p256dh: string; auth: string }) => {
+      await Promise.all(q.lista.slice(i, i + 20).map(async (x: { prueba?: boolean; noche?: boolean; usuario: string; aviso: unknown; extremo: string; p256dh: string; auth: string }) => {
         const s = await mandar(x, x.aviso, q.publica, q.privada), bien = s >= 200 && s < 300;
         if (s === 404 || s === 410) bajas.push(x.extremo); else if (!bien) fallas.push(x.extremo);
-        if (!x.prueba) est.set(x.usuario, est.get(x.usuario) || bien || s === 404 || s === 410);
+        const m = x.noche ? noche : est;
+        if (!x.prueba) m.set(x.usuario, m.get(x.usuario) || bien || s === 404 || s === 410);
       }));
     }
-    const listos = [...est].filter(([, b]) => b).map(([u]) => u);
-    if (q.lista.length) await rpc('servidor_avisados', { clave, listos, bajas, fallas });
+    const van = (m: Map<string, boolean>) => [...m].filter(([, b]) => b).map(([u]) => u);
+    if (q.lista.length) await rpc('servidor_avisados', { clave, listos: van(est), noches: van(noche), bajas, fallas });
     return Response.json({ mandados: q.lista.length - bajas.length - fallas.length, bajas: bajas.length, fallas: fallas.length });
   } catch (e) {
     console.error('avisar', (e as Error).message);

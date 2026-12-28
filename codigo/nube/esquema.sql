@@ -35,8 +35,14 @@ create table if not exists pesito.agenda (
   hora smallint not null default 9 check (hora between 0 and 23),
   zona text not null default 'America/Argentina/Buenos_Aires',
   enviado date,
-  tomado timestamptz
+  tomado timestamptz,
+  noche smallint check (noche between 0 and 23), -- a qué hora pregunta si hoy gastó algo. Vacío: no pregunta
+  anoto date, -- el último día que anotó algo
+  nocturno date, -- la última noche que se le preguntó
+  noctomado timestamptz
 );
+alter table pesito.agenda add column if not exists noche smallint check (noche between 0 and 23), add column if not exists anoto date,
+  add column if not exists nocturno date, add column if not exists noctomado timestamptz;
 create table if not exists pesito.claves (nombre text primary key, valor text not null);
 create table if not exists pesito.altas (ip text not null, cuando timestamptz not null default now());
 create index if not exists altas_por_ip on pesito.altas (cuando, ip);
@@ -82,7 +88,7 @@ end $$;
 -- Avisos: anota o saca un teléfono, y guarda qué avisar y a qué hora. Devuelve la llave pública para suscribirse
 create or replace function public.avisos(p jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare yo uuid := auth.uid(); t jsonb := p -> 'telefono'; z text := p ->> 'zona'; ahora timestamp; probando boolean := false;
+declare yo uuid := auth.uid(); t jsonb := p -> 'telefono'; z text := p ->> 'zona'; ahora timestamp; probando boolean := false; n smallint := (p ->> 'noche')::smallint;
 begin
   if yo is null then raise exception 'Primero hay que entrar' using errcode = '42501'; end if;
   if p ? 'baja' then delete from pesito.telefonos where extremo = p ->> 'baja' and usuario = yo; end if;
@@ -95,10 +101,13 @@ begin
   if p ? 'dias' then
     if z is null or not exists (select 1 from pg_catalog.pg_timezone_names where name = z) then z := 'America/Argentina/Buenos_Aires'; end if;
     ahora := now() at time zone z;
-    insert into pesito.agenda as a (usuario, dias, hora, zona, enviado) values (yo, p -> 'dias', coalesce((p ->> 'hora')::smallint, 9), z,
+    insert into pesito.agenda as a (usuario, dias, hora, zona, noche, anoto, nocturno, enviado) values (yo, p -> 'dias', coalesce((p ->> 'hora')::smallint, 9), z, n, (p ->> 'anoto')::date, case when extract(hour from ahora) >= n then ahora::date end,
         -- si la hora de hoy ya pasó, arranca mañana
         case when extract(hour from ahora) >= coalesce((p ->> 'hora')::smallint, 9) then ahora::date end)
       on conflict (usuario) do update set dias = excluded.dias, zona = excluded.zona, hora = excluded.hora,
+        -- las versiones viejas de la app no mandan lo de la noche: no lo tocan
+        noche = case when p ? 'noche' then excluded.noche else a.noche end, anoto = case when p ? 'anoto' then excluded.anoto else a.anoto end,
+        nocturno = case when p ? 'noche' and a.noche is distinct from excluded.noche then excluded.nocturno else a.nocturno end,
         enviado = case when a.hora <> excluded.hora and a.enviado = ahora::date and extract(hour from ahora) < excluded.hora then null else a.enviado end;
   end if;
   if p ? 'probar' then -- uno por minuto como mucho
@@ -120,10 +129,17 @@ begin
   insert into pesito.altas (ip) values (servidor_alta.ip); return true;
 end $$;
 
+-- La pregunta de la noche: solo si hoy no anotó nada. A las tres noches seguidas sin anotar afloja a una por semana, y al mes no insiste más
+create or replace function pesito.toca_noche(g pesito.agenda)
+returns boolean language sql stable set search_path = '' as $$
+  select coalesce(x.h between g.noche and g.noche + 2 and g.anoto < x.hoy and x.hoy - g.anoto <= 30 and (x.hoy - g.anoto <= 3 or extract(dow from x.hoy) = 0), false)
+      and g.nocturno is distinct from x.hoy and exists (select 1 from pesito.telefonos t where t.usuario = g.usuario)
+    from (select (now() at time zone g.zona)::date as hoy, extract(hour from now() at time zone g.zona) as h) x;
+$$;
 -- Lo que hay que avisar ahora. Queda tomado diez minutos: si algo falla, se reintenta a la hora siguiente
 create or replace function public.servidor_avisos(clave text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare r jsonb; pruebas jsonb;
+declare r jsonb; pruebas jsonb; noches jsonb; textos constant jsonb := '[{"t":"¿Hoy gastaste?","b":"¿Ya lo anotaste? Son dos toques."},{"t":"¿Se te pasó algo hoy?","b":"El café, el kiosco, el súper. Anotalo antes de que se te olvide."},{"t":"Antes de ir a dormir","b":"¿Hoy gastaste algo? Anotalo en dos toques."},{"t":"¿Cómo estuvo el día?","b":"Si gastaste algo, anotalo ahora. Si no gastaste nada, mejor todavía."}]';
 begin
   if clave is null or clave is distinct from (select valor from pesito.claves where nombre = 'cron') then return null; end if;
   with t as (update pesito.telefonos set probar = false where probar returning usuario, extremo, p256dh, telefonos.auth)
@@ -136,14 +152,21 @@ begin
     returning g.usuario, g.dias -> to_char(now() at time zone g.zona, 'YYYY-MM-DD') as hoy)
   select coalesce(jsonb_agg(jsonb_build_object('usuario', a.usuario, 'aviso', a.hoy, 'extremo', t.extremo, 'p256dh', t.p256dh, 'auth', t.auth)), '[]') into r
     from a join pesito.telefonos t using (usuario);
-  return jsonb_build_object('lista', r || pruebas, 'publica', (select valor from pesito.claves where nombre = 'vapid_publica'), 'privada', (select valor from pesito.claves where nombre = 'vapid_privada'));
+  with a as (
+    update pesito.agenda g set noctomado = now() where pesito.toca_noche(g) and (g.noctomado is null or g.noctomado < now() - interval '10 minutes')
+    returning g.usuario, (now() at time zone g.zona)::date - date '2026-01-01' as n)
+  select coalesce(jsonb_agg(jsonb_build_object('noche', true, 'usuario', a.usuario, 'aviso', (textos -> (a.n % 4)) || '{"n":1}', 'extremo', t.extremo, 'p256dh', t.p256dh, 'auth', t.auth)), '[]') into noches
+    from a join pesito.telefonos t using (usuario);
+  return jsonb_build_object('lista', r || noches || pruebas, 'publica', (select valor from pesito.claves where nombre = 'vapid_publica'), 'privada', (select valor from pesito.claves where nombre = 'vapid_privada'));
 end $$;
 
-create or replace function public.servidor_avisados(clave text, listos uuid[], bajas text[], fallas text[])
+drop function if exists public.servidor_avisados(text, uuid[], text[], text[]);
+create or replace function public.servidor_avisados(clave text, listos uuid[], bajas text[], fallas text[], noches uuid[] default '{}')
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   if clave is null or clave is distinct from (select valor from pesito.claves where nombre = 'cron') then return; end if;
   update pesito.agenda g set enviado = (now() at time zone g.zona)::date, tomado = null where g.usuario = any (listos);
+  update pesito.agenda g set nocturno = (now() at time zone g.zona)::date, noctomado = null where g.usuario = any (noches);
   delete from pesito.telefonos t where t.extremo = any (bajas);
   update pesito.telefonos t set fallas = t.fallas + 1 where t.extremo = any (servidor_avisados.fallas);
   delete from pesito.telefonos t where t.fallas > 20;
@@ -162,13 +185,13 @@ create or replace function pesito.despertar()
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   if exists (select 1 from pesito.telefonos where probar) or exists (select 1 from pesito.agenda g where g.dias ? to_char(now() at time zone g.zona, 'YYYY-MM-DD') and extract(hour from now() at time zone g.zona) >= g.hora
-      and g.enviado is distinct from (now() at time zone g.zona)::date and exists (select 1 from pesito.telefonos t where t.usuario = g.usuario)) then
+      and g.enviado is distinct from (now() at time zone g.zona)::date and exists (select 1 from pesito.telefonos t where t.usuario = g.usuario)) or exists (select 1 from pesito.agenda g where pesito.toca_noche(g)) then
     perform net.http_post(url := (select valor from pesito.claves where nombre = 'url') || '/functions/v1/avisar', body := '{}'::jsonb,
       headers := jsonb_build_object('Content-Type', 'application/json', 'x-clave', (select valor from pesito.claves where nombre = 'cron')));
   end if;
 end $$;
 
 revoke all on function public.sincronizar(bigint, jsonb, text), public.avisos(jsonb), public.servidor_alta(text), public.servidor_avisos(text),
-  public.servidor_avisados(text, uuid[], text[], text[]), public.servidor_llaves(text, text), pesito.despertar() from public, anon, authenticated;
+  public.servidor_avisados(text, uuid[], text[], text[], uuid[]), public.servidor_llaves(text, text), pesito.despertar(), pesito.toca_noche(pesito.agenda) from public, anon, authenticated;
 grant execute on function public.sincronizar(bigint, jsonb, text), public.avisos(jsonb) to authenticated;
-grant execute on function public.servidor_alta(text), public.servidor_avisos(text), public.servidor_avisados(text, uuid[], text[], text[]), public.servidor_llaves(text, text) to service_role;
+grant execute on function public.servidor_alta(text), public.servidor_avisos(text), public.servidor_avisados(text, uuid[], text[], text[], uuid[]), public.servidor_llaves(text, text) to service_role;
