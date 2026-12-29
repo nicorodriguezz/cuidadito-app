@@ -10,7 +10,7 @@ if(va==='?gasto')lista(()=>irA('mas'));
 if(va==='?alertas')lista(()=>irA('ale'));
 // Fue a buscar el resumen a Mercado Pago y el celular cerró la app mientras tanto
 let fue=0;try{fue=+localStorage.getItem('pesito-mp')||0;if(fue)localStorage.removeItem('pesito-mp')}catch{}
-if(va==='?mp'||!va&&Date.now()-fue<9e5)lista(()=>irA('mp'));
+if(va==='?mp'||!va&&Date.now()-fue<36e5)lista(()=>irA('mp'));
 // El botón Atrás del teléfono vuelve al Inicio antes de salir. Si la app se actualiza sola, queda en la misma sección
 if(!va&&history.state?.t&&history.state.t!=='mas')irA(history.state.t);
 // Volver atrás tarda un instante: mientras tanto solo se anota a dónde fue la persona, así dos toques seguidos no la sacan de la app
