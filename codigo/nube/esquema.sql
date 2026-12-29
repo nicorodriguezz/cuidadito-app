@@ -43,6 +43,15 @@ create table if not exists pesito.agenda (
 );
 alter table pesito.agenda add column if not exists noche smallint check (noche between 0 and 23), add column if not exists anoto date,
   add column if not exists nocturno date, add column if not exists noctomado timestamptz;
+-- El buzón: una dirección propia para mandar un resumen desde "Compartir" del iPhone. Solo sirve para dejar archivos
+create table if not exists pesito.buzon (
+  usuario uuid primary key references auth.users (id) on delete cascade,
+  clave text not null unique default replace(gen_random_uuid()::text, '-', ''),
+  archivos jsonb not null default '[]', -- los que llegaron y todavía no abrió: [{"i": id, "t": tipo}]
+  anduvo boolean not null default false, -- ya le llegó alguno: el atajo está bien armado
+  dia date, veces smallint not null default 0,
+  aviso jsonb -- lo que hay que avisarle al teléfono
+);
 create table if not exists pesito.claves (nombre text primary key, valor text not null);
 create table if not exists pesito.altas (ip text not null, cuando timestamptz not null default now());
 create index if not exists altas_por_ip on pesito.altas (cuando, ip);
@@ -50,6 +59,7 @@ create index if not exists altas_por_ip on pesito.altas (cuando, ip);
 alter table pesito.datos enable row level security;
 alter table pesito.telefonos enable row level security;
 alter table pesito.agenda enable row level security;
+alter table pesito.buzon enable row level security;
 alter table pesito.claves enable row level security;
 alter table pesito.altas enable row level security;
 
@@ -119,7 +129,39 @@ begin
     'telefonos', (select count(*) from pesito.telefonos where usuario = yo), 'hora', (select hora from pesito.agenda where usuario = yo));
 end $$;
 
+-- El buzón de quien entró: lo abre, le cambia la dirección, o tacha un archivo que ya vio. Devuelve cómo está
+create or replace function public.buzon(p jsonb default '{}')
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare yo uuid := auth.uid(); b pesito.buzon;
+begin
+  if yo is null then raise exception 'Primero hay que entrar' using errcode = '42501'; end if;
+  if p ? 'abrir' then insert into pesito.buzon (usuario) values (yo) on conflict do nothing; end if;
+  if p ? 'cambiar' then update pesito.buzon set clave = default, anduvo = false where usuario = yo; end if;
+  if p ? 'listo' then
+    update pesito.buzon z set archivos = (select coalesce(jsonb_agg(e.x order by e.n), '[]') from jsonb_array_elements(z.archivos) with ordinality e (x, n) where e.x ->> 'i' is distinct from p ->> 'listo') where usuario = yo;
+  end if;
+  select * into b from pesito.buzon where usuario = yo;
+  return case when b.usuario is null then '{}' else jsonb_build_object('clave', b.clave, 'archivos', b.archivos, 'anduvo', b.anduvo) end;
+end $$;
+
 -- ---- De acá para abajo, solo para las funciones del servidor (service_role)
+-- De quién es ese buzón, y si puede recibir: hasta 5 sin abrir y 40 envíos por día
+create or replace function public.servidor_buzon(de text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare b pesito.buzon;
+begin
+  update pesito.buzon z set veces = case when z.dia = current_date then least(z.veces + 1, 1000) else 1 end, dia = current_date where z.clave = de returning * into b;
+  return case when b.usuario is null then '{"error":"no"}' when b.veces > 40 then '{"error":"muchos"}' when jsonb_array_length(b.archivos) >= 5 then '{"error":"lleno"}' else jsonb_build_object('usuario', b.usuario) end;
+end $$;
+-- Llegó un archivo, o algo que no se pudo leer: queda anotado y se le avisa al teléfono en el momento
+create or replace function public.servidor_llego(de text, nuevo jsonb, decir jsonb)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  update pesito.buzon z set archivos = case when jsonb_typeof(nuevo) = 'object' then z.archivos || jsonb_build_array(nuevo) else z.archivos end, anduvo = z.anduvo or coalesce(jsonb_typeof(nuevo) = 'object', false),
+    aviso = case when exists (select 1 from pesito.telefonos t where t.usuario = z.usuario) then decir end where z.clave = de;
+  if found then perform pesito.despertar(); end if;
+end $$;
+
 -- Límite de cuentas nuevas, para que nadie llene la base
 create or replace function public.servidor_alta(ip text)
 returns boolean language plpgsql security definer set search_path = '' as $$
@@ -139,11 +181,14 @@ $$;
 -- Lo que hay que avisar ahora. Queda tomado diez minutos: si algo falla, se reintenta a la hora siguiente
 create or replace function public.servidor_avisos(clave text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare r jsonb; pruebas jsonb; noches jsonb; textos constant jsonb := '[{"t":"¿Hoy gastaste?","b":"¿Ya lo anotaste? Son dos toques."},{"t":"¿Se te pasó algo hoy?","b":"El café, el kiosco, el súper. Anotalo antes de que se te olvide."},{"t":"Antes de ir a dormir","b":"¿Hoy gastaste algo? Anotalo en dos toques."},{"t":"¿Cómo estuvo el día?","b":"Si gastaste algo, anotalo ahora. Si no gastaste nada, mejor todavía."}]';
+declare r jsonb; pruebas jsonb; noches jsonb; llegaron jsonb; textos constant jsonb := '[{"t":"¿Hoy gastaste?","b":"¿Ya lo anotaste? Son dos toques."},{"t":"¿Se te pasó algo hoy?","b":"El café, el kiosco, el súper. Anotalo antes de que se te olvide."},{"t":"Antes de ir a dormir","b":"¿Hoy gastaste algo? Anotalo en dos toques."},{"t":"¿Cómo estuvo el día?","b":"Si gastaste algo, anotalo ahora. Si no gastaste nada, mejor todavía."}]';
 begin
   if clave is null or clave is distinct from (select valor from pesito.claves where nombre = 'cron') then return null; end if;
   with t as (update pesito.telefonos set probar = false where probar returning usuario, extremo, p256dh, telefonos.auth)
   select coalesce(jsonb_agg(jsonb_build_object('prueba', true, 'usuario', usuario, 'aviso', '{"t":"Listo, así te aviso","b":"Cuando algo esté por vencer, te llega un aviso como este."}'::jsonb, 'extremo', extremo, 'p256dh', p256dh, 'auth', t.auth)), '[]') into pruebas from t;
+  with b as (select usuario, aviso from pesito.buzon where aviso is not null for update skip locked),
+    listos as (update pesito.buzon z set aviso = null from b where z.usuario = b.usuario)
+  select coalesce(jsonb_agg(jsonb_build_object('prueba', true, 'usuario', b.usuario, 'aviso', b.aviso, 'extremo', t.extremo, 'p256dh', t.p256dh, 'auth', t.auth)), '[]') into llegaron from b join pesito.telefonos t using (usuario);
   with a as (
     update pesito.agenda g set tomado = now()
      where g.dias ? to_char(now() at time zone g.zona, 'YYYY-MM-DD') and extract(hour from now() at time zone g.zona) >= g.hora
@@ -157,7 +202,7 @@ begin
     returning g.usuario, (now() at time zone g.zona)::date - date '2026-01-01' as n)
   select coalesce(jsonb_agg(jsonb_build_object('noche', true, 'usuario', a.usuario, 'aviso', (textos -> (a.n % 4)) || '{"n":1}', 'extremo', t.extremo, 'p256dh', t.p256dh, 'auth', t.auth)), '[]') into noches
     from a join pesito.telefonos t using (usuario);
-  return jsonb_build_object('lista', r || noches || pruebas, 'publica', (select valor from pesito.claves where nombre = 'vapid_publica'), 'privada', (select valor from pesito.claves where nombre = 'vapid_privada'));
+  return jsonb_build_object('lista', r || noches || pruebas || llegaron, 'publica', (select valor from pesito.claves where nombre = 'vapid_publica'), 'privada', (select valor from pesito.claves where nombre = 'vapid_privada'));
 end $$;
 
 drop function if exists public.servidor_avisados(text, uuid[], text[], text[]);
@@ -184,7 +229,7 @@ end $$;
 create or replace function pesito.despertar()
 returns void language plpgsql security definer set search_path = '' as $$
 begin
-  if exists (select 1 from pesito.telefonos where probar) or exists (select 1 from pesito.agenda g where g.dias ? to_char(now() at time zone g.zona, 'YYYY-MM-DD') and extract(hour from now() at time zone g.zona) >= g.hora
+  if exists (select 1 from pesito.telefonos where probar) or exists (select 1 from pesito.buzon where aviso is not null) or exists (select 1 from pesito.agenda g where g.dias ? to_char(now() at time zone g.zona, 'YYYY-MM-DD') and extract(hour from now() at time zone g.zona) >= g.hora
       and g.enviado is distinct from (now() at time zone g.zona)::date and exists (select 1 from pesito.telefonos t where t.usuario = g.usuario)) or exists (select 1 from pesito.agenda g where pesito.toca_noche(g)) then
     perform net.http_post(url := (select valor from pesito.claves where nombre = 'url') || '/functions/v1/avisar', body := '{}'::jsonb,
       headers := jsonb_build_object('Content-Type', 'application/json', 'x-clave', (select valor from pesito.claves where nombre = 'cron')));
@@ -192,6 +237,7 @@ begin
 end $$;
 
 revoke all on function public.sincronizar(bigint, jsonb, text), public.avisos(jsonb), public.servidor_alta(text), public.servidor_avisos(text),
-  public.servidor_avisados(text, uuid[], text[], text[], uuid[]), public.servidor_llaves(text, text), pesito.despertar(), pesito.toca_noche(pesito.agenda) from public, anon, authenticated;
-grant execute on function public.sincronizar(bigint, jsonb, text), public.avisos(jsonb) to authenticated;
-grant execute on function public.servidor_alta(text), public.servidor_avisos(text), public.servidor_avisados(text, uuid[], text[], text[], uuid[]), public.servidor_llaves(text, text) to service_role;
+  public.servidor_avisados(text, uuid[], text[], text[], uuid[]), public.servidor_llaves(text, text), public.buzon(jsonb), public.servidor_buzon(text), public.servidor_llego(text, jsonb, jsonb),
+  pesito.despertar(), pesito.toca_noche(pesito.agenda) from public, anon, authenticated;
+grant execute on function public.sincronizar(bigint, jsonb, text), public.avisos(jsonb), public.buzon(jsonb) to authenticated;
+grant execute on function public.servidor_alta(text), public.servidor_avisos(text), public.servidor_avisados(text, uuid[], text[], text[], uuid[]), public.servidor_llaves(text, text), public.servidor_buzon(text), public.servidor_llego(text, jsonb, jsonb) to service_role;

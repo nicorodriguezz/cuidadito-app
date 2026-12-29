@@ -104,7 +104,7 @@ function sincronizar(){
     if(!E)return;const e=leer();if(!e||e.id!==E.id)return location.reload();E=e; // otra pestaña pudo haber avanzado
     const s=sesion,t=todo||ya()-(E.rv||0)>6048e5;todo=false;if(t)try{await comparar()}catch(x){todo=true;throw x}
     await ciclo();con(e=>{e.u=ya()});misma(s);err='';intentos=0;contar();
-    for(const g of[pdfs,hojear,agendar])try{await g();misma(s)}catch(x){if(x?.t!=='dato')throw x}}; // si no aceptan un archivo o un aviso, los datos igual ya están
+    for(const g of[mirarCaja,pdfs,hojear,agendar])try{await g();misma(s)}catch(x){if(x?.t!=='dato')throw x}}; // si no aceptan un archivo o un aviso, los datos igual ya están
   const p=(async()=>{try{await(navigator.locks?navigator.locks.request(K,{ifAvailable:true},l=>l?f():(t2=setTimeout(sincronizar,2500),null)):f())}
     catch(e){if(e?.t==='cambio')err='';else{err=e?.t||'raro';if(!e?.t)console.error('nube',e)}if(err&&err!=='sesion')t2=setTimeout(sincronizar,ESPERA[Math.min(intentos++,5)]*1000)}
     if(corriendo===p)corriendo=null;faltan=pend().length;contar();if(otra){otra=false;pronto()}})();
@@ -143,6 +143,19 @@ const hojaMia={
   hacer:async p=>{const s=sesion,r=await rpc('hoja',{p:{...p,desde:E?.h?.s||0}});sigue(s);if(r.error)throw falla('dato',{codigo:r.error});tomarHoja(r,p.accion==='salir');pronto();return r},
   vista:()=>{if(E?.h?.nuevo||E?.hc){con(e=>{if(e.h)delete e.h.nuevo;delete e.hc});contar()}}};
 
+// ---- El buzón: lo que se manda con "Compartir" desde el iPhone. Se mira al abrir la app, al volver y una vez por minuto
+let caja=null,cuandoCaja=0;
+const conCaja=()=>!!(E.bz||tel.D()._ajustes?.buzon),rutaCaja=i=>`/storage/v1/object/resumenes/${E.id}/${i}`;
+const tomarCaja=r=>{caja=r?.clave?r:null;cuandoCaja=ya();if(caja&&E&&!E.bz)con(e=>{e.bz=1});contar();return caja};
+async function mirarCaja(){if(!E||!conCaja()||ya()-cuandoCaja<50000)return;const s=sesion,r=await rpc('buzon',{p:{}});misma(s);tomarCaja(r)}
+const buzon={
+  dir:()=>caja?C.url+'/functions/v1/recibir?c='+caja.clave:'',anduvo:()=>!!caja?.anduvo,hay:()=>caja?.archivos||[],
+  abrir:async()=>tomarCaja(await rpc('buzon',{p:{abrir:1}})),cambiar:async()=>tomarCaja(await rpc('buzon',{p:{cambiar:1}})),
+  mirar:async()=>tomarCaja(await rpc('buzon',{p:{}})),
+  bajar:async x=>new Blob([await pedirMio('/storage/v1/object/authenticated/resumenes/'+E.id+'/'+x.i,{m:'GET',crudo:1,ms:60000})],{type:x.t}),
+  // Ya lo vio: se tacha y se borra. Si justo se corta la señal, vuelve a aparecer la próxima vez
+  listo:async x=>{if(caja)caja={...caja,archivos:caja.archivos.filter(y=>y.i!==x.i)};contar();const r=await rpc('buzon',{p:{listo:x.i}});await pedirMio(rutaCaja(x.i),{m:'DELETE'}).catch(()=>{});tomarCaja(r)}};
+
 // ---- Avisos con la app cerrada
 const enB64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const susc=async()=>{try{return await(await navigator.serviceWorker.getRegistration())?.pushManager?.getSubscription()||null}catch{return null}};
@@ -176,18 +189,18 @@ async function instalar({S,R},modo){
   for(const i in R)if(R[i]&&!(i in c))c[i]=R[i];
   const antes={...L};E=null;sesion++;tel.aplicar(c);E=S;S.rv=ya();
   try{poner()}catch(e){E=null;const v={};for(const i in tel.D())v[i]=antes[i]??null;for(const i in antes)v[i]=antes[i];tel.aplicar(v);localStorage.removeItem(K);throw e}
-  err='';intentos=0;todo=false;hojaVista=false;corriendo=null;malos.clear();sinEste.clear();mas=false;tam=200;faltan=pend().length;contar();sincronizar()}
+  err='';intentos=0;todo=false;hojaVista=false;caja=null;cuandoCaja=0;corriendo=null;malos.clear();sinEste.clear();mas=false;tam=200;faltan=pend().length;contar();sincronizar()}
 async function cerrar(){ // al salir, los datos quedan en la cuenta y se borran de este teléfono
-  const e=E;E=null;sesion++;corriendo=null;clearTimeout(t1);clearTimeout(t2);localStorage.removeItem(K);
+  const e=E;E=null;caja=null;sesion++;corriendo=null;clearTimeout(t1);clearTimeout(t2);localStorage.removeItem(K);
   if(e){const s=await susc();if(s){if(!e.v)await pedir('/rest/v1/rpc/avisos',{b:{p:{baja:s.endpoint}},token:e.a,ms:6000}).catch(()=>{});await s.unsubscribe().catch(()=>{})}if(!e.v)await pedir('/auth/v1/logout?scope=local',{token:e.a,ms:6000}).catch(()=>{})}
   err='';await tel.vaciar();vista='';contar()}
 
-function estado(){return{mail:E?.mail||'',vencida:!!E?.v,faltan:E?faltan:0,trabajando:!!corriendo,error:err,ultima:E?.u||0,rechazados:E?[...malos].filter(([i,v])=>i in E.p&&(tel.D()[i]??null)===v).length:0,avisos:!!E?.n,hoja:E?.h?[E.h.k,E.h.s,E.h.yo,E.h.otro,E.h.codigo,E.h.nuevo||0].join('|'):E?.hc||''}}
+function estado(){return{llego:E?buzon.hay().map(x=>x.i).join():'',mail:E?.mail||'',vencida:!!E?.v,faltan:E?faltan:0,trabajando:!!corriendo,error:err,ultima:E?.u||0,rechazados:E?[...malos].filter(([i,v])=>i in E.p&&(tel.D()[i]??null)===v).length:0,avisos:!!E?.n,hoja:E?.h?[E.h.k,E.h.s,E.h.yo,E.h.otro,E.h.codigo,E.h.nuevo||0].join('|'):E?.hc||''}}
 window.nube={
   estado,alCambiar:f=>{oyentes.push(f);f(estado())},anotar,pronto,sincronizar,
   crear:(mail,clave)=>pedir('/functions/v1/cuenta',{b:{accion:'crear',mail,clave}}),
   entrar:async(mail,clave)=>preparar(await pedir('/auth/v1/token?grant_type=password',{b:{email:mail.trim().toLowerCase(),password:clave}})),
-  instalar,salir:cerrar,hoja:hojaMia,
+  instalar,salir:cerrar,hoja:hojaMia,buzon,
   // Con la sesión vencida, si vuelve a entrar la misma persona sigue donde estaba, sin perder lo que no se subió
   volver:async(mail,clave)=>{const j=await pedir('/auth/v1/token?grant_type=password',{b:{email:mail.trim().toLowerCase(),password:clave}});if(!E||j.user.id!==E.id)throw falla('otra');con(e=>{e.a=j.access_token;e.r=j.refresh_token;e.x=ya()+j.expires_in*1000;delete e.v});err='';contar();sincronizar()},
   olvido:mail=>pedir('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{b:{email:mail.trim().toLowerCase()}}),
@@ -209,7 +222,7 @@ function alIrse(){
   oculta=true;clearTimeout(t1);clearTimeout(t2);tel.asentar();if(!E||E.v||E.x-ya()<30000)return;const token=E.a,hc=cambiosHoja();if(Object.keys(hc).length)pedir('/rest/v1/rpc/hoja',{token,b:{p:{hoja:E.h.k,desde:E.h.s,meses:hc}},viva:JSON.stringify(hc).length<20000}).catch(()=>{});
   const ids=pend().slice(0,600);if(!ids.length)return;try{mandado(ids)}catch{return}const desde=E.s,yo=E.t,l=paquete(ids,tel.D());
   (async()=>{for(let k=0;k<l.length&&oculta;k+=200){const b={desde,cambios:l.slice(k,k+200),tel:yo},v=()=>pedir('/rest/v1/rpc/sincronizar',{token,b,viva:JSON.stringify(b).length<50000});await v().catch(e=>{if(e.t==='red'&&oculta)return pedir('/rest/v1/rpc/sincronizar',{token,b});throw e})}})().catch(()=>{})}
-const seVe=()=>{if(!oculta)return;oculta=false;tel.asentar();E=leer();faltan=pend().length;intentos=0;sincronizar()};
+const seVe=()=>{if(!oculta)return;oculta=false;cuandoCaja=0;tel.asentar();E=leer();faltan=pend().length;intentos=0;sincronizar()};
 document.addEventListener('visibilitychange',()=>document.visibilityState==='hidden'?alIrse():seVe());
 for(const e of['pageshow','focus'])addEventListener(e,()=>{if(document.visibilityState!=='hidden')seVe()});
 addEventListener('pointerdown',seVe,{capture:true,passive:true});addEventListener('pagehide',()=>{if(!oculta)alIrse()});
