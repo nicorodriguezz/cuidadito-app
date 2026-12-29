@@ -9,7 +9,9 @@ App para llevar gastos y vencimientos, con un calendario que muestra qué hay qu
 ## Carpetas
 
 - `docs/`: la app lista, que es lo que publica GitHub Pages.
+- `docs/web/`: la página que presenta la app.
 - `codigo/`: el código con el que se arma.
+- `codigo/web/`: la página que presenta la app (`python3 web/armar.py CARPETA_CON_QRCODE`).
 - `codigo/nube/`: la base de datos y las funciones del servidor, en Supabase.
 
 ## Armarla de nuevo
