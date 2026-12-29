@@ -159,7 +159,7 @@ dialog #toast{bottom:max(20px,calc(var(--kb,0px) + 12px))}#toast button{font-wei
 #toast{pointer-events:none}#toast button{pointer-events:auto}
 .ti{font-size:29px;font-weight:650;letter-spacing:-.028em;line-height:1.2;margin:8px 2px 16px}.sub{color:var(--mut);margin:-12px 2px 16px;font-size:15px}
 .card{background:var(--page);border:1px solid var(--line);border-radius:22px;padding:14px 16px 12px;margin:0 0 14px}
-.ch:has(.dos) h2{flex:1 0 auto;white-space:nowrap}.ch .dos{flex:1 1 auto}.ch .dos button{flex:1}.fec h3,.full .fec h3{font-size:15px;font-weight:600;color:var(--mut);margin:18px 0 0}.fec .row{opacity:1}.fec .row.paid strong,.fec .row.paid .amt{color:var(--ink);text-decoration:none}.fec .chk,.fec .gap{display:none!important}.fec .ancho{margin:14px 0 4px}.fecm{font-size:24px;margin:34px 0 0}.fecm span{color:var(--mut);font-weight:500}.ch{flex-wrap:wrap}.ch{display:flex;align-items:center;gap:8px;min-height:32px}.ch h2{flex:1;margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}.ch h3{margin:0}
+.ch:has(.dos) h2{flex:1 0 auto;white-space:nowrap}.ch .dos{flex:1 1 auto}.ch .dos button{flex:1 0 auto}.fec h3,.full .fec h3{font-size:15px;font-weight:600;color:var(--mut);margin:18px 0 0}.fec .row{opacity:1}.fec .row.paid strong,.fec .row.paid .amt{color:var(--ink);text-decoration:none}.fec .chk,.fec .gap{display:none!important}.fec .ancho{margin:14px 0 4px}.fecm{font-size:24px;margin:34px 0 0}.fecm span{color:var(--mut);font-weight:500}.ch{flex-wrap:wrap}.ch{display:flex;align-items:center;gap:8px;min-height:32px}.ch h2{flex:1;margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}.ch h3{margin:0}
 .card .row .ic{width:40px;height:40px}.card .row>button:first-child,.card .tjs{gap:11px}.card .chk{margin-right:-9px}.card .gap{width:0;margin:0 -6px 0 0}
 .lnk{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-6px -4px -6px 0;padding:0 4px;font-size:15px;font-weight:500;color:var(--mut);white-space:nowrap}
 .ancho{display:block;width:100%;height:50px;border:1px solid var(--line);border-radius:25px;background:var(--page);font-weight:600;font-size:15px}
@@ -311,8 +311,8 @@ body{--rail:188px}main{padding:calc(22px + var(--arr)) 26px 28px}#t-ini{grid-tem
 #t-pan .tools{gap:6px 2px}.mz tbody th::after,.mz tfoot th::after{display:none}
 #al .row>button:first-child{padding:6px 0}
 @media(min-height:781px){.day{height:54px}.grid b{padding:8px 0 10px}}
-#list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;grid-template-rows:auto 1fr;align-items:start}#list>*{grid-column:1}#list>.card:has(.ct){grid-area:1/2/3/3}#list>.card:only-child{grid-column:1/-1}
-#list>.card:first-child:has(.ct){grid-area:auto/1/auto/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}#list>.card:first-child:has(.ct)>:not(.ct),#list>.card:first-child:has(.ct)~*{grid-column:1/-1}
+#list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;grid-template-rows:auto 1fr;align-items:start}#list>*{grid-column:1}#list>.card:has(.dos){grid-area:1/2/3/3}#list>.card:only-child{grid-column:1/-1}
+#list>.card:first-child:has(.dos){grid-area:auto/1/auto/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}#list>.card:first-child:has(.dos)>:not(.ct),#list>.card:first-child:has(.dos)~*{grid-column:1/-1}
 }
 /* Compus de pantalla baja: un poco más apretado para que entre sin bajar */
 @media(min-width:1440px){body{--rail:214px}#bar .lg svg{width:160px}main{padding:calc(22px + var(--arr)) 30px 34px}#t-ini{grid-template-columns:400px minmax(0,1fr);column-gap:30px}}
@@ -709,7 +709,13 @@ function dibIni(){
     h+=gastosDe(M);const n=l.length+ingresos(M).length;
     h+=n?`<button class="ancho" data-mov>Ver ${n===1?'el movimiento':`los ${n.toLocaleString('es-AR')} movimientos`} de ${nm}</button>`:`<p class="hint" style="text-align:center">No hay nada en ${nm}.</p>`;
   }
-  $('list').innerHTML=h;
+  $('list').innerHTML=h;aLaVista();
+}
+// En la compu, Gastos del mes muestra los renglones que entran en la pantalla. El resto está en su botón
+function aLaVista(){
+  const c=ancha.matches&&!todas&&$('list').querySelector('.dos')?.closest('.card'),f=c&&c.querySelector('.fec');if(!c?.offsetParent||!f&&!c.querySelector('[data-todas]'))return;
+  const px=(e,k)=>parseFloat(getComputedStyle(e)[k])||0,tope=innerHeight-px(document.querySelector('main'),'paddingBottom')-px(c,'marginBottom'),l=[...(f||c).children].filter(e=>f?e.tagName!=='H3'&&!e.matches('.ancho'):e.matches('.ct'));
+  while(l.length>3&&c.getBoundingClientRect().bottom+scrollY>tope){const x=l.pop(),t=x.previousElementSibling;x.remove();if(t?.tagName==='H3')t.remove()}
 }
 // Lo que ya se gastó o se pagó en el mes, de lo último a lo primero y con el día de título
 const saleEl=o=>o.it.kind==='g'?o.date:pagadoEl(o.it,o.key)||o.date;
@@ -1825,7 +1831,7 @@ ini:{i:'house',t:'Inicio',s:'Tu plata, el calendario y lo próximo',p:()=>[
  {en:'ini',s:'#dia',si:!$('dia').hidden&&$('dia').className==='red',t:'El aviso rojo',x:'Aparece solo si la plata que tenés no alcanza para lo que vence antes de cobrar.'},
  {en:'ini',s:'#cal',t:'El calendario',x:'Cada dibujito es un gasto o algo que vence. Tocá un día para ver qué hay, o arrastrá la hoja para cambiar de mes.'},
  {en:'ini',s:'#list>.card:first-child',si:items.length>0,t:'Lo próximo que vence',x:'Cuando pagues algo, tocá su circulito. Si el monto fue otro, abajo aparece “Cambiar”.'},
- {en:'ini',s:()=>document.querySelector('#list .ct')?.closest('.card'),si:month(idx(today())).length>0,t:'En qué se va',x:'Tocá una categoría y ves cada gasto. También lo podés ver por lugar.'},
+ {en:'ini',s:()=>document.querySelector('#list .dos')?.closest('.card'),si:month(idx(today())).length>0,t:'En qué se va',x:'Tocá una categoría y ves cada gasto. También lo podés ver por lugar.'},
  {en:'ini',s:'#ojo,#ojoc',t:'El ojito',x:'Tapa todos los montos, por si hay alguien mirando. Con otro toque vuelven.'}]},
 mas:{i:'plus',t:'Registrar',s:'Gastos, ingresos, facturas y resúmenes',p:()=>[
  {en:'ini',s:barra('mas'),q:1,t:'El +',x:'Desde acá anotás todo. Tocalo y te muestro.'},
@@ -2879,7 +2885,7 @@ const suelta=e=>{if(!ar||e.pointerId!==ar.id)return;const a=ar;ar=null;if(!a.on)
 for(const n of['pointerup','pointercancel'])$('cal').addEventListener(n,suelta);
 $('cal').addEventListener('click',e=>{if(arrastro){arrastro=false;e.stopPropagation();e.preventDefault()}},true);
 // Con el teclado abierto, las ventanas de abajo suben para que no las tape
-addEventListener('resize',()=>encaja());
+addEventListener('resize',()=>encaja());let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ancha.matches&&tab==='ini'&&!flipping)draw()},200)});
 if(window.visualViewport){const v=visualViewport,f=()=>{const k=Math.round(innerHeight-v.height-v.offsetTop);document.documentElement.style.setProperty('--kb',(k>110&&v.scale<1.05?k:0)+'px');encaja()};v.addEventListener('resize',f);v.addEventListener('scroll',f)}
 const note=t=>{$('note').textContent=t||'';$('note').hidden=!t};
 function fail(t){note(t);if(!ready){$('sum').textContent='—';$('lab').textContent='Sin conexión con tus datos'}}
