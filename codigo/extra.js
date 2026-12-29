@@ -3,11 +3,14 @@
 {
 // Archivo que llegó con "Compartir"
 const lista=f=>{const i=setInterval(()=>{if(document.getElementById('imp').disabled)return;clearInterval(i);f()},60)},va=location.search;
-if(/^\?(compartido|gasto|alertas|instalar)$/.test(va))history.replaceState(null,'','./'+location.hash);window.entrada=va||window.entrada||'';
+if(/^\?(compartido|gasto|alertas|mp|instalar)$/.test(va))history.replaceState(null,'','./'+location.hash);window.entrada=va||window.entrada||'';
 if(va==='?compartido'&&window.caches)caches.open('compartido').then(async c=>{const r=await c.match('archivo');if(!r)return;await c.delete('archivo');const f=await r.blob();lista(()=>{window.subir();window.recibir(f)})}).catch(()=>{});
 // Accesos directos: mantener apretado el ícono de la app
 if(va==='?gasto')lista(()=>irA('mas'));
 if(va==='?alertas')lista(()=>irA('ale'));
+// Fue a buscar el resumen a Mercado Pago y el celular cerró la app mientras tanto
+let fue=0;try{fue=+localStorage.getItem('pesito-mp')||0;if(fue)localStorage.removeItem('pesito-mp')}catch{}
+if(va==='?mp'||!va&&Date.now()-fue<9e5)lista(()=>irA('mp'));
 // El botón Atrás del teléfono vuelve al Inicio antes de salir. Si la app se actualiza sola, queda en la misma sección
 if(!va&&history.state?.t&&history.state.t!=='mas')irA(history.state.t);
 // Volver atrás tarda un instante: mientras tanto solo se anota a dónde fue la persona, así dos toques seguidos no la sacan de la app
