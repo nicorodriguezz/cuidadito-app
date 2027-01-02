@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Conectar Mercado Pago</title><link rel="icon" href="icon-192.png">
+<style>@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#111112;color:#f4f4f5;font:17px/1.45 Inter,system-ui,sans-serif;padding:24px 22px calc(24px + env(safe-area-inset-bottom));text-align:center}
+main{width:min(400px,100%)}img{width:84px;height:84px;border-radius:22px;display:block;margin:0 auto 22px}h1{font-size:25px;line-height:1.2;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}p{margin:0 0 22px;color:#b9b9c0;overflow-wrap:anywhere}p b{color:#f4f4f5;font-weight:600}
+button,a.b{display:block;width:100%;min-height:52px;border:0;border-radius:99px;font:600 17px Inter,system-ui,sans-serif;background:#f4f4f5;color:#111;text-decoration:none;line-height:52px;cursor:pointer}button+button{background:none;color:#b9b9c0;margin-top:6px}button:disabled{opacity:.6}button:focus-visible,a:focus-visible{outline:3px solid #3f8cff;outline-offset:3px}</style></head>
+<body><main><img src="icon-192.png" alt="Cuidadito"><div id="c" role="status"><p>Un momento…</p></div></main>
+<script>
+// Acá vuelve la persona después de aceptar el permiso en Mercado Pago. Antes de terminar se muestra a qué cuenta de Cuidadito se va a conectar:
+// si alguien le pasó un link para quedarse con sus movimientos, lo ve y dice que no
+const N=/*NUBE*/null,q=new URLSearchParams(location.search),estado=q.get('state')||'',codigo=q.get('code')||'',c=document.getElementById('c');history.replaceState(null,'',location.pathname);
+const di=(t,p,b)=>{c.innerHTML=`<h1>${t}</h1><p>${p}</p>${b||'<a class="b" href="./">Abrir Cuidadito</a>'}`};
+const pedir=async b=>{const r=await fetch(N.url+'/functions/v1/mp',{method:'POST',headers:{'Content-Type':'application/json',apikey:N.llave},body:JSON.stringify(b)});return{e:r.status,d:await r.json().catch(()=>({}))}};
+const esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
+const vencio=()=>di('Se venció el permiso','Volvé a Cuidadito y tocá Conectar otra vez.');
+(async()=>{
+  if(q.get('error')||!codigo||!estado)return di('No se conectó','Mercado Pago no dio el permiso. Podés probar de nuevo cuando quieras.');
+  let r;try{r=await pedir({accion:'quien',estado})}catch{return di('No hay conexión','Volvé a Cuidadito y probá de nuevo en un rato.')}
+  if(!r.d.mail)return vencio();
+  di('¿Lo conecto?',`Los gastos de este Mercado Pago van a llegar a la cuenta de Cuidadito de <b>${esc(r.d.mail)}</b>.`,'<button id="si">Sí, es mi cuenta</button><button id="no">No es mi cuenta</button>');
+  document.getElementById('no').onclick=()=>di('No se conectó nada','Si alguien te pasó este link, no lo uses. Para conectar tu Mercado Pago, hacelo desde tu Cuidadito.');
+  document.getElementById('si').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Conectando';document.getElementById('no').hidden=true;
+    try{r=await pedir({accion:'terminar',estado,codigo})}catch{return di('No hay conexión','Volvé a Cuidadito y tocá Conectar otra vez.')}
+    if(r.d.ok)di('Listo, quedó conectado','Ya podés cerrar esta página y volver a Cuidadito. En unos minutos aparecen tus gastos.');
+    else if(r.d.error==='vencido')vencio();else di('No se pudo conectar','Mercado Pago no contestó bien. Volvé a Cuidadito y tocá Conectar otra vez.')}
+})();
+</script></body></html>

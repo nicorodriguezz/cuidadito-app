@@ -14,7 +14,10 @@ r('<style>\n','<style>\n@font-face{font-family:Inter;src:url(inter.woff2) format
 r('<!--DATOS-->','<button class="op" id="bcop"><span>Copias y Excel<small>Exportar, guardar o recuperar tus datos</small></span></button>')
 i=h.index('<script>\n{\n// Íconos'); h=h[:i]+'<script>\n'+open('local.js').read()+'</script>\n'+(open('nube.js').read().replace('/*NUBE*/null',json.dumps(N)) if N else '')+h[i:]
 r('<!--CUENTA-->','<div class="card lst" id="cu_card"></div>' if N else '')
-r('</body>',open('extra.js').read()+open('cuenta.js').read()+open('compartir.js').read()+'</body>')
+# El enlace con Mercado Pago aparece solo cuando nube.json dice "mp":1, o sea cuando la función del servidor ya tiene sus llaves
+MP=N.get('mp')
+r('</body>',open('extra.js').read()+open('cuenta.js').read()+open('compartir.js').read()+(open('mercadopago.js').read() if MP else '')+'</body>')
+if MP: open(S+'/mercadopago.html','w').write(open('mercadopago.html').read().replace('/*NUBE*/null',json.dumps({k:N[k] for k in('url','llave')})))
 v=hashlib.sha1(h.encode()).hexdigest()[:8]; r("V='VERSION'","V='"+v+"'")
 open(S+'/index.html','w').write(h)
 open(S+'/manifest.webmanifest','w').write(json.dumps({"name":"Cuidadito","short_name":"Cuidadito","lang":"es","id":"./","start_url":"./","scope":"./","display":"standalone","share_target":{"action":"./compartir","method":"POST","enctype":"multipart/form-data","params":{"title":"title","text":"text","files":[{"name":"archivo","accept":["application/pdf",".pdf","text/csv",".csv","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",".xlsx","application/vnd.ms-excel",".xls"]}]}},"background_color":"#111112","theme_color":"#111112","shortcuts":[{"name":"Cargar un gasto","short_name":"Gasto","url":"./?gasto","icons":[{"src":"icon-192.png","sizes":"192x192"}]},{"name":"Ver lo que vence","short_name":"Vence","url":"./?alertas","icons":[{"src":"icon-192.png","sizes":"192x192"}]}],"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},ensure_ascii=False))

@@ -36,14 +36,14 @@ const abrir=window.abrirCompartir=()=>{if($('idlg').open)$('idlg').close();pasos
 $('mpc').onclick=abrir;$('at_x').onclick=()=>$('atdlg').close();
 
 // ---- Lo que llegó: se baja, se abre como si lo hubiera elegido, y al cerrar la ventana se borra de la nube
-let abierto=null,yendo=false;const vistos=new Set(),hay=()=>N.buzon.hay().filter(x=>!vistos.has(x.i)),un=ms=>new Promise(r=>setTimeout(r,ms));
+let abierto=null,yendo=false;const vistos=new Set(),deMP=x=>x.i.startsWith('mp-'),hay=()=>N.buzon.hay().filter(x=>!vistos.has(x.i)&&!(deMP(x)&&piezas.aj().mpc===1)),un=ms=>new Promise(r=>setTimeout(r,ms));
 async function llegado(pide){
   if(yendo||abierto)return;yendo=true;
   try{
     if(pide&&!hay().length){toast('Buscando lo que mandaste…');try{for(let k=0;k<4&&!hay().length;k++){if(k)await un(1500);await N.buzon.mirar()}}catch{return toast(mail()?'No hay conexión. Probá de nuevo en un rato':'Entrá a tu cuenta para verlo')}}
     const x=hay()[0];if(!x){if(pide)toast('No hay nada nuevo para abrir');return}
     if(pide||libre())document.querySelectorAll('dialog[open]').forEach(d=>d.close());else return;await un(80);
-    window.subir();const e=$('ierr');$('i1').hidden=true;$('it').textContent='Tu resumen';e.textContent='Abriendo lo que mandaste…';e.style.color='var(--mut)';e.hidden=false;let f;
+    window.subir();const e=$('ierr');$('i1').hidden=true;$('it').textContent=deMP(x)?'Tus gastos de Mercado Pago':'Tu resumen';e.textContent='Abriendo lo que mandaste…';e.style.color='var(--mut)';e.hidden=false;let f;
     try{f=await N.buzon.bajar(x)}catch(r){if(r?.estado===400||r?.estado===404){vistos.add(x.i);N.buzon.listo(x).catch(()=>{})}else if($('idlg').open)e.textContent='No lo pude bajar. Fijate si hay internet: lo tenés esperando en el Inicio.';return}
     finally{e.style.color='var(--red)'}
     if(!$('idlg').open)return;e.hidden=true;$('i1').hidden=false;abierto=x;window.recibir(f);
@@ -51,12 +51,14 @@ async function llegado(pide){
   }finally{yendo=false}
 }
 window.abrirLlegado=llegado;
-$('idlg').addEventListener('close',()=>{const x=abierto;if(!x)return;abierto=null;vistos.add(x.i);N.buzon.listo(x).catch(()=>vistos.delete(x.i));piezas.otra()});
+// Lo que trae Mercado Pago solo se tacha si lo cargó: si cerró la ventana, sigue esperando
+let cargo=false;$('isave').addEventListener('click',()=>{cargo=true});
+$('idlg').addEventListener('close',()=>{const x=abierto,si=cargo;cargo=false;if(!x)return;abierto=null;if(deMP(x)&&!si)return piezas.otra();vistos.add(x.i);N.buzon.listo(x).catch(()=>vistos.delete(x.i));piezas.otra()});
 // Se abre solo en el iPhone si no hay otra cosa en el medio. Si no, queda esperando en el Inicio y en Alertas
-const libre=()=>[...document.querySelectorAll('dialog[open]')].every(d=>d===$('atdlg')||d===$('idlg')&&!$('i1').hidden&&!$('itext').value),solo=()=>{if(L.ios&&hay().length&&!$('imp').disabled&&document.visibilityState==='visible'&&libre())llegado()};
+const libre=()=>[...document.querySelectorAll('dialog[open]')].every(d=>d===$('atdlg')||d===$('idlg')&&!$('i1').hidden&&!$('itext').value),solo=()=>{if(L.ios&&hay().length&&!deMP(hay()[0])&&!$('imp').disabled&&document.visibilityState==='visible'&&libre())llegado()};
 let antes='';N.alCambiar(e=>{if(e.llego===antes)return;antes=e.llego;piezas.otra();setTimeout(solo,300)});
 document.addEventListener('close',()=>setTimeout(solo,500),true);
-const fila=()=>hay().slice(0,1).map(x=>({ya:1,k:'llego|'+x.i,i:'file-up',t:hay().length>1?`Te llegaron ${hay().length} resúmenes`:'Te llegó un resumen',s:'Todavía no lo cargaste',b:'Verlo',f:()=>llegado(1)}));
+const fila=()=>hay().slice(0,1).map(x=>({ya:1,k:'llego|'+x.i,i:'file-up',t:deMP(x)?x.n===1?'Te llegó un gasto de Mercado Pago':`Te llegaron ${x.n||'tus'} gastos de Mercado Pago`:hay().length>1?`Te llegaron ${hay().length} resúmenes`:'Te llegó un resumen',s:'Todavía no lo cargaste',b:'Verlo',f:()=>llegado(1)}));
 const ar=window.arriba,ma=window.masAlertas;window.arriba=n=>[...fila(),...ar(n)];window.masAlertas=n=>[...fila(),...ma(n)];
 }
 }

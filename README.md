@@ -38,3 +38,13 @@ Para armarla en un proyecto nuevo:
 5. En Authentication, URL Configuration, poner la dirección de la app, para que funcione el mail de clave olvidada.
 
 Cada persona llega solo a lo suyo: las tablas no están publicadas y las funciones filtran por quien entró.
+
+### Mercado Pago, para que los gastos lleguen solos
+
+Viene apagado. La persona da permiso una vez desde Perfil y, cada seis horas, la función `mp` pide el informe de su cuenta y deja los gastos nuevos en su buzón. Solo lee. Para prenderlo:
+
+1. En Mercado Pago, Tus integraciones, crear una aplicación y cargar la dirección de vuelta: la de la app más `mercadopago.html`.
+2. Guardar su Client ID y su Client Secret como secretos de las funciones, con los nombres `MP_ID` y `MP_SECRETO`.
+3. Correr `mp.sql` y subir la función `mp` sin verificación de JWT.
+4. Programar la búsqueda: `select cron.schedule('pesito-mp', '20 * * * *', 'select pesito.despertar_mp()')`.
+5. Agregar `"mp": 1` a `nube.json` y armar la app de nuevo.

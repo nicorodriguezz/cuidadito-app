@@ -201,6 +201,8 @@ window.nube={
   crear:(mail,clave)=>pedir('/functions/v1/cuenta',{b:{accion:'crear',mail,clave}}),
   entrar:async(mail,clave)=>preparar(await pedir('/auth/v1/token?grant_type=password',{b:{email:mail.trim().toLowerCase(),password:clave}})),
   instalar,salir:cerrar,hoja:hojaMia,buzon,
+  // Enlace con Mercado Pago: está solo si la función del servidor tiene sus llaves
+  mp:C.mp?{ver:()=>pedirMio('/functions/v1/mp',{b:{accion:'ver'}}),conectar:desde=>pedirMio('/functions/v1/mp',{b:{accion:'conectar',desde}}),traer:()=>pedirMio('/functions/v1/mp',{b:{accion:'traer'}}),sacar:()=>pedirMio('/functions/v1/mp',{b:{accion:'sacar'}})}:null,
   // Con la sesión vencida, si vuelve a entrar la misma persona sigue donde estaba, sin perder lo que no se subió
   volver:async(mail,clave)=>{const j=await pedir('/auth/v1/token?grant_type=password',{b:{email:mail.trim().toLowerCase(),password:clave}});if(!E||j.user.id!==E.id)throw falla('otra');con(e=>{e.a=j.access_token;e.r=j.refresh_token;e.x=ya()+j.expires_in*1000;delete e.v});err='';contar();sincronizar()},
   olvido:mail=>pedir('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{b:{email:mail.trim().toLowerCase()}}),

@@ -574,7 +574,7 @@ else idb('readonly',s=>s.get('ultima')).then(d=>{if(!d||typeof d!=='object')retu
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator){
   // Busca versiones nuevas al abrir y al volver a la app. Si ya la estás usando, espera a la próxima vez que vuelvas para no cortarte
-  const sw=navigator.serviceWorker,V='d8d22de3';let habia=!!sw.controller,nueva=false,toco=false;
+  const sw=navigator.serviceWorker,V='96e24faa';let habia=!!sw.controller,nueva=false,toco=false;
   const recargar=()=>{if(nueva&&!document.querySelector('dialog[open]')){nueva=false;location.reload()}};
   addEventListener('pointerdown',()=>toco=true,{once:true,capture:true});
   sw.addEventListener('controllerchange',()=>{const h=habia;habia=true;if(h)sw.controller?.postMessage('version')});
@@ -787,6 +787,8 @@ window.nube={
   crear:(mail,clave)=>pedir('/functions/v1/cuenta',{b:{accion:'crear',mail,clave}}),
   entrar:async(mail,clave)=>preparar(await pedir('/auth/v1/token?grant_type=password',{b:{email:mail.trim().toLowerCase(),password:clave}})),
   instalar,salir:cerrar,hoja:hojaMia,buzon,
+  // Enlace con Mercado Pago: está solo si la función del servidor tiene sus llaves
+  mp:C.mp?{ver:()=>pedirMio('/functions/v1/mp',{b:{accion:'ver'}}),conectar:desde=>pedirMio('/functions/v1/mp',{b:{accion:'conectar',desde}}),traer:()=>pedirMio('/functions/v1/mp',{b:{accion:'traer'}}),sacar:()=>pedirMio('/functions/v1/mp',{b:{accion:'sacar'}})}:null,
   // Con la sesión vencida, si vuelve a entrar la misma persona sigue donde estaba, sin perder lo que no se subió
   volver:async(mail,clave)=>{const j=await pedir('/auth/v1/token?grant_type=password',{b:{email:mail.trim().toLowerCase(),password:clave}});if(!E||j.user.id!==E.id)throw falla('otra');con(e=>{e.a=j.access_token;e.r=j.refresh_token;e.x=ya()+j.expires_in*1000;delete e.v});err='';contar();sincronizar()},
   olvido:mail=>pedir('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{b:{email:mail.trim().toLowerCase()}}),
@@ -1684,6 +1686,19 @@ async function abrirArchivo(f){
     }else preview(csv(t));
   }catch(x){ierr(x==='lib'?'No se pudo cargar el lector de Excel. Probá con el archivo en CSV.':BADF)}
 };
+// Un gasto importado: paga el vencimiento que le corresponde, o queda como gasto
+const altaG=(o,rid)=>o.v?save(o.v.it.id,()=>col.doc(o.v.it.id).update({paid:{[o.v.key]:o.date},amts:{[o.v.key]:o.a},src:{[o.h]:1}})):save(o.h,()=>col.doc(o.h).set({imp:1,...(rid?{res:rid}:{}),name:o.name,...(o.orig?{orig:o.orig}:{}),kind:'g',cur:o.cur,date:o.date,rep:0,n:null,cat:o.cat,amount:o.a,paid:{},amts:{},hist:{},end:null,at:Date.now()}));
+// Lo que llega solo de Mercado Pago: se anota igual que desde la ventana, sin abrirla, y queda en un solo resumen por mes
+window.anotarSolo=async f=>{
+  const t=await f.text();if(!ready||!col||document.querySelector('dialog[open]'))return null;
+  const T=today();let l;try{preview(csv(t),{marca:'Mercado Pago',tipo:'cuenta',titular:[],periodo:''});l=found.filter(o=>o.on)}catch(e){if(e!==0)throw e;l=[]}finally{found=[];ireset()}
+  quieto=true;
+  try{for(const mk of[...new Set(l.map(o=>o.date.slice(0,7)))]){
+    const rid='_r_'+hash('Mercado Pago|solo|'+mk),d=l.filter(o=>o.date.slice(0,7)===mk),v=ress.find(x=>x.id===rid),F=[v?.f,...d.map(o=>o.date)].filter(Boolean).sort().pop(),fin=mk===T.slice(0,7)?T:mk+'-'+p2(dim(idx(F))),ya=items.filter(i=>i.res===rid&&i.cur!=='USD').reduce((s,i)=>s+i.amount,0);
+    await save(rid,()=>col.doc(rid).set({marca:'Mercado Pago',tipo:'cuenta',f:F,periodo:`Del ${larga(mk+'-01')} al ${larga(fin)} de ${mk.slice(0,4)}`,salidas:r2(ya+d.reduce((s,o)=>s+(o.cur==='ARS'?o.a:0),0)),saldo:null,hasta:fin,pdf:null,at:v?.at||Date.now()}));
+    for(const o of d)await altaG(o,rid)}
+  }finally{quieto=false;if(!flipping)draw()}
+  return l};
 $('isave').onclick=async()=>{
   const b=$('isave'),l=found.filter(o=>o.on);b.disabled=true;let n=0;
   const put=fn=>fn();
@@ -1696,8 +1711,7 @@ $('isave').onclick=async()=>{
         if(o.an)await save(o.an.id,()=>put(()=>col.doc(o.an.id).update({kind:'v',tj:tj.marca,compra:o.date,date:ini,rep:0,n:null,est:false,res:rid,paid:pg,src:{[o.h]:1}})));
         else if(o.m)await save(o.m.id,()=>put(()=>col.doc(o.m.id).update({...(o.m.tj?{dias:{[ymk(idx(vt))]:+vt.slice(8)}}:{date:ini}),est:false,tj:tj.marca,paid:pg,src:{[o.h]:1}})));
         else await save(o.h,()=>put(()=>col.doc(o.h).set({est:false,res:rid,name:o.name,...(o.orig?{orig:o.orig}:{}),kind:'v',tj:tj.marca,compra:o.date,cur:o.cur,date:ini,rep:o.q?1:0,n:o.q?n_:null,cat:o.cat,amount:o.a,paid:pg,amts:{},hist:{},end:null,at:Date.now()})))}
-      else if(o.v)await save(o.v.it.id,()=>put(()=>col.doc(o.v.it.id).update({paid:{[o.v.key]:o.date},amts:{[o.v.key]:o.a},src:{[o.h]:1}})));
-      else await save(o.h,()=>put(()=>col.doc(o.h).set({imp:1,...(rid?{res:rid}:{}),name:o.name,...(o.orig?{orig:o.orig}:{}),kind:'g',cur:o.cur,date:o.date,rep:0,n:null,cat:o.cat,amount:o.a,paid:{},amts:{},hist:{},end:null,at:Date.now()})));
+      else await altaG(o,rid);
       n++;
     },L=window.respaldo?40:1;quieto=true;
     for(let i=0;i<l.length;i+=L){b.textContent=`Guardando ${i+1} de ${l.length}`;await Promise.all(l.slice(i,i+L).map(uno))}
@@ -2381,7 +2395,7 @@ $('rfb').onclick=()=>solapa('v');$('rsm').onclick=()=>{$('rdlg').close();cargarS
 let ress=[],sinPdf=false;
 // Mercado Pago no deja leer los movimientos de una persona: los trae ella, con el resumen. Hasta qué día están cargados
 const finPer=s=>{const p=plain(s||''),a=/(\d{1,2})\D{0,2}\s+de\s+([a-z]{3,})(?:\s+del?\s+(\d{4}))?\s*$/.exec(p),b=/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})\s*$/.exec(p),m=a?MES.findIndex(x=>x.slice(0,3)===a[2].slice(0,3))+1:b?+b[2]:0,y=a?+(a[3]||0):b?+b[3]:0;return m>0&&m<13&&y?`${y}-${p2(m)}-${p2((a||b)[1])}`:''};
-const hastaDe=q=>{const T=today();let h='';for(const x of ress)if(x.tipo==='cuenta'&&q(x.marca==='Mercado Pago')){const c=x.at>1e12?iso(new Date(x.at)):T,d=x.hasta||[finPer(x.periodo)||x.f,c].sort()[0];if(d>h&&d<=T)h=d}return h},mpHasta=()=>memo('mph',()=>hastaDe(x=>x)),bcHasta=()=>memo('bch',()=>hastaDe(x=>!x));
+const hastaDe=q=>{const T=today();let h='';for(const x of ress)if(x.tipo==='cuenta'&&q(x.marca==='Mercado Pago')){const c=x.at>1e12?iso(new Date(x.at)):T,d=x.hasta||[finPer(x.periodo)||x.f,c].sort()[0];if(d>h&&d<=T)h=d}return h},mpCarg=()=>memo('mph',()=>hastaDe(x=>x)),mpHasta=()=>aj.mpc?today():mpCarg(),bcHasta=()=>memo('bch',()=>hastaDe(x=>!x));
 // Cada cuánto recordar que suba los resúmenes. El de la tarjeta ya trae qué día cierra la próxima vez
 const CADA=[[7,'Los lunes'],[14,'Cada 15 días'],[28,'Una vez por mes'],[0,'No']],recs=()=>({mp:aj.mp===false?0:7,tj:1,ba:0,de:'',...aj.rec}),tuya=m=>m==='Tarjeta'?'tu tarjeta':m==='Mercado Pago'?'tu tarjeta de Mercado Pago':'tu '+m;
 const cierresT=()=>memo('cit',()=>{const u={};for(const r of ress)if(r.tipo==='tarjeta'&&r.pc&&(!u[r.marca]||r.pc>u[r.marca].pc))u[r.marca]=r;return Object.values(u).sort((a,b)=>a.pc<b.pc?-1:1)});
@@ -2397,6 +2411,7 @@ $('rs_l').onchange=e=>{const k=e.target.dataset.rs;if(!k)return;const R={...recs
 const rotRec=()=>{const R=recs(),n=v=>CADA.find(x=>x[0]===v)[1].toLowerCase(),p=[R.mp&&`Mercado Pago ${n(R.mp)}`,R.tj&&cierresT().length&&'tu tarjeta cuando cierra',R.ba&&`tu banco ${n(R.ba)}`].filter(Boolean).join(', ');$('rsb').innerHTML=`<span>Recordarme subirlos<small>${p?cap(p):'Mercado Pago, la tarjeta y el banco'}</small></span>`+svg('chevron-right',18)};
 const larga=d=>`${+d.slice(8)} de ${MES[+d.slice(5,7)-1]}`,mpFalta=()=>{const h=mpHasta();return h?days(h,today()):-1};
 function traerMP(){
+  if(aj.mpc&&window.abrirMP)return window.abrirMP(); // ya está conectado: no hay nada para traer a mano
   subir();const h=mpHasta(),n=mpFalta(),T=today(),L=window.lugar||{},mm=h&&idx(h)!==idx(T);$('idlg').dataset.q='mp';$('it').textContent='Traer de Mercado Pago';$('ipd').open=$('mpg').open=false;
   $('mph').textContent=h?`Cargado hasta el ${larga(h)}`:'Todos tus gastos, de una vez';
   $('mpf').textContent=!h?'Lo que pagaste con QR, las transferencias y lo demás, sin anotar de a uno.':n<1?'Estás al día.':`${n===1?'Falta un día':`Faltan ${n} días`}. Lo que ya está no se repite.`;
@@ -2513,7 +2528,7 @@ $('ore').onclick=()=>{bd=today();verPromos();$('bdlg').showModal();$('bdlg').scr
 $('bdias').onclick=e=>{const b=e.target.closest('[data-bd]');if(b){bd=b.dataset.bd;verPromos()}};
 $('bmed').onclick=e=>{const b=e.target.closest('[data-bm]');if(!b)return;const x=b.dataset.bm,m=usa();aj=ajustar({medios:m.includes(x)?m.filter(y=>y!==x):[...m,x]});verPromos();guardarAj()};
 // ocu: lo que dice la cuenta, que decide si los avisos con la app cerrada llevan montos. Una compu que no recibe avisos no lo cambia
-let ocu=null;const ajeno=()=>{const e=window.nube?.estado();return!!e?.mail&&!e.avisos&&compu()&&ocu!==null},guardarAj=()=>{if(col)quiet(save('_ajustes',()=>col.doc('_ajustes').set({tema:aj.tema||'oscuro',oculto:ajeno()?ocu:!!aj.oculto,dividir:!!aj.dividir,fondo:aj.fondo!==false,horas:aj.horas||null,dolar:aj.dolar||null,diames:aj.diames||null,libre:aj.libre||null,medios:aj.medios||null,...(aj.dos&&{dos:aj.dos}),...(aj.avisos!=null&&{avisos:aj.avisos}),...(aj.noche!=null&&{noche:aj.noche}),...(aj.mp!=null&&{mp:aj.mp}),...(aj.rec&&{rec:aj.rec}),...(aj.mps!=null&&{mps:aj.mps}),...(aj.cer&&{cer:aj.cer}),...(aj.buzon&&{buzon:aj.buzon})})))};
+let ocu=null;const ajeno=()=>{const e=window.nube?.estado();return!!e?.mail&&!e.avisos&&compu()&&ocu!==null},guardarAj=()=>{if(col)return quiet(save('_ajustes',()=>col.doc('_ajustes').set({tema:aj.tema||'oscuro',oculto:ajeno()?ocu:!!aj.oculto,dividir:!!aj.dividir,fondo:aj.fondo!==false,horas:aj.horas||null,dolar:aj.dolar||null,diames:aj.diames||null,libre:aj.libre||null,medios:aj.medios||null,...(aj.dos&&{dos:aj.dos}),...(aj.avisos!=null&&{avisos:aj.avisos}),...(aj.noche!=null&&{noche:aj.noche}),...(aj.mp!=null&&{mp:aj.mp}),...(aj.rec&&{rec:aj.rec}),...(aj.mps!=null&&{mps:aj.mps}),...(aj.cer&&{cer:aj.cer}),...(aj.buzon&&{buzon:aj.buzon}),...(aj.mpc&&{mpc:aj.mpc})})))};
 // Horas de trabajo: sueldo mensual dividido las horas del mes (semana x 52 / 12). El aguinaldo y otros cobros sueltos no cuentan
 // ---- Cargar hablando: "cinco lucas en el kiosco"
 const NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintiuna:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,doscientas:200,trescientos:300,trescientas:300,cuatrocientos:400,cuatrocientas:400,quinientos:500,quinientas:500,seiscientos:600,seiscientas:600,setecientos:700,setecientas:700,ochocientos:800,ochocientas:800,novecientos:900,novecientas:900,medio:.5,media:.5};
@@ -3252,7 +3267,7 @@ $('cform').onsubmit=e=>{e.preventDefault();const n=limpio($('cn').value.trim()),
   $('cerr').textContent=er;$('cerr').hidden=!er;if(er)return;const l=JSON.parse(propias);l['p_'+Date.now().toString(36)]={n,e:em,c:COL[Object.keys(l).length%COL.length]};guardarCats(l).then(()=>{verCats();$('cform').reset();$('emos').querySelectorAll('button').forEach(b=>b.ariaPressed='false');toast(`${n} agregada`)}).catch(()=>{})};
 // Todo lo cargado hasta este mes, para la planilla
 // Lo que usa la parte de la cuenta, que está solo en la app que se instala
-window.piezas={aj:()=>aj,svg,toast,esc,ir,casa,otra:()=>{mem={};if(!flipping&&ready)draw()},ajuste:x=>{aj=ajustar(x);draw();return guardarAj()},hola};
+window.piezas={aj:()=>aj,svg,toast,esc,ir,casa,mpHasta:mpCarg,verMes:d=>verMov(idx(d),'',true),otra:()=>{mem={};if(!flipping&&ready)draw()},ajuste:async x=>{aj=ajustar(x);draw();await guardarAj()},hola};
 // Qué avisar cada día aunque la app esté cerrada: lo que vence hoy o mañana, lo de ayer sin marcar y el día de cobro.
 // El título entra en un renglón, porque el iPhone corta lo que sobra y debajo le agrega de qué app es
 const ARTIC=[['el',/^(alquiler|gas|agua|celular|colegio|jard[ií]n|monotributo|gimnasio|pr[ée]stamo|cr[ée]dito|seguro|impuesto|comedor|micro|club|abono|cable|plan|pago|garage|estacionamiento|instituto|curso|iva|abl)\b/i],['la',/^(luz|tarjeta|cuota|patente|colonia|obra social|prepaga|facultad|universidad|cochera|deuda|factura|mensualidad|niñera|escuela|hipoteca)\b/i],['las',/^(expensas|cuotas|clases)\b/i],['los',/^(impuestos|seguros|servicios|remedios|pañales)\b/i]],MARCA=/^(visa|master|naranja|cabal|american|amex)/i;
@@ -3611,14 +3626,14 @@ const abrir=window.abrirCompartir=()=>{if($('idlg').open)$('idlg').close();pasos
 $('mpc').onclick=abrir;$('at_x').onclick=()=>$('atdlg').close();
 
 // ---- Lo que llegó: se baja, se abre como si lo hubiera elegido, y al cerrar la ventana se borra de la nube
-let abierto=null,yendo=false;const vistos=new Set(),hay=()=>N.buzon.hay().filter(x=>!vistos.has(x.i)),un=ms=>new Promise(r=>setTimeout(r,ms));
+let abierto=null,yendo=false;const vistos=new Set(),deMP=x=>x.i.startsWith('mp-'),hay=()=>N.buzon.hay().filter(x=>!vistos.has(x.i)&&!(deMP(x)&&piezas.aj().mpc===1)),un=ms=>new Promise(r=>setTimeout(r,ms));
 async function llegado(pide){
   if(yendo||abierto)return;yendo=true;
   try{
     if(pide&&!hay().length){toast('Buscando lo que mandaste…');try{for(let k=0;k<4&&!hay().length;k++){if(k)await un(1500);await N.buzon.mirar()}}catch{return toast(mail()?'No hay conexión. Probá de nuevo en un rato':'Entrá a tu cuenta para verlo')}}
     const x=hay()[0];if(!x){if(pide)toast('No hay nada nuevo para abrir');return}
     if(pide||libre())document.querySelectorAll('dialog[open]').forEach(d=>d.close());else return;await un(80);
-    window.subir();const e=$('ierr');$('i1').hidden=true;$('it').textContent='Tu resumen';e.textContent='Abriendo lo que mandaste…';e.style.color='var(--mut)';e.hidden=false;let f;
+    window.subir();const e=$('ierr');$('i1').hidden=true;$('it').textContent=deMP(x)?'Tus gastos de Mercado Pago':'Tu resumen';e.textContent='Abriendo lo que mandaste…';e.style.color='var(--mut)';e.hidden=false;let f;
     try{f=await N.buzon.bajar(x)}catch(r){if(r?.estado===400||r?.estado===404){vistos.add(x.i);N.buzon.listo(x).catch(()=>{})}else if($('idlg').open)e.textContent='No lo pude bajar. Fijate si hay internet: lo tenés esperando en el Inicio.';return}
     finally{e.style.color='var(--red)'}
     if(!$('idlg').open)return;e.hidden=true;$('i1').hidden=false;abierto=x;window.recibir(f);
@@ -3626,12 +3641,14 @@ async function llegado(pide){
   }finally{yendo=false}
 }
 window.abrirLlegado=llegado;
-$('idlg').addEventListener('close',()=>{const x=abierto;if(!x)return;abierto=null;vistos.add(x.i);N.buzon.listo(x).catch(()=>vistos.delete(x.i));piezas.otra()});
+// Lo que trae Mercado Pago solo se tacha si lo cargó: si cerró la ventana, sigue esperando
+let cargo=false;$('isave').addEventListener('click',()=>{cargo=true});
+$('idlg').addEventListener('close',()=>{const x=abierto,si=cargo;cargo=false;if(!x)return;abierto=null;if(deMP(x)&&!si)return piezas.otra();vistos.add(x.i);N.buzon.listo(x).catch(()=>vistos.delete(x.i));piezas.otra()});
 // Se abre solo en el iPhone si no hay otra cosa en el medio. Si no, queda esperando en el Inicio y en Alertas
-const libre=()=>[...document.querySelectorAll('dialog[open]')].every(d=>d===$('atdlg')||d===$('idlg')&&!$('i1').hidden&&!$('itext').value),solo=()=>{if(L.ios&&hay().length&&!$('imp').disabled&&document.visibilityState==='visible'&&libre())llegado()};
+const libre=()=>[...document.querySelectorAll('dialog[open]')].every(d=>d===$('atdlg')||d===$('idlg')&&!$('i1').hidden&&!$('itext').value),solo=()=>{if(L.ios&&hay().length&&!deMP(hay()[0])&&!$('imp').disabled&&document.visibilityState==='visible'&&libre())llegado()};
 let antes='';N.alCambiar(e=>{if(e.llego===antes)return;antes=e.llego;piezas.otra();setTimeout(solo,300)});
 document.addEventListener('close',()=>setTimeout(solo,500),true);
-const fila=()=>hay().slice(0,1).map(x=>({ya:1,k:'llego|'+x.i,i:'file-up',t:hay().length>1?`Te llegaron ${hay().length} resúmenes`:'Te llegó un resumen',s:'Todavía no lo cargaste',b:'Verlo',f:()=>llegado(1)}));
+const fila=()=>hay().slice(0,1).map(x=>({ya:1,k:'llego|'+x.i,i:'file-up',t:deMP(x)?x.n===1?'Te llegó un gasto de Mercado Pago':`Te llegaron ${x.n||'tus'} gastos de Mercado Pago`:hay().length>1?`Te llegaron ${hay().length} resúmenes`:'Te llegó un resumen',s:'Todavía no lo cargaste',b:'Verlo',f:()=>llegado(1)}));
 const ar=window.arriba,ma=window.masAlertas;window.arriba=n=>[...fila(),...ar(n)];window.masAlertas=n=>[...fila(),...ma(n)];
 }
 }
